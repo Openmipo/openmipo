@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF6F0" />
+  <link rel="icon" type="image/png" href="/assets/mipo_nav_icon.png" />
+  <title>毛毛家庭管理台 · Mipo Home</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --oat: #FAF6F0;
+      --oat-deep: #F2EAE0;
+      --card: #FFFFFF;
+      --border: #E8DFD3;
+      --ink: #2E2925;
+      --muted: #736A63;
+      --sage: #5E8E5A;
+      --sage-dark: #3A6337;
+      --sage-soft: #E8F2E6;
+      --sage-border: #B8D2B5;
+      --sage-solid: #4A7647;
+      --sage-solid-hover: #3F693D;
+      --blush: #F4EAE6;
+      --blush-border: #E3CEC4;
+      --blush-ink: #6B473E;
+      --blue: #6C92AC;
+      --blue-soft: #E7F0F5;
+      --blue-border: #B7CDDC;
+      --blue-ink: #2B4D63;
+      --honey-soft: #FBF1E3;
+      --honey-border: #E8D2AB;
+      --honey-ink: #6E4B23;
+      --orange: #E07A3F;
+      --orange-soft: #FCECE2;
+      --orange-ink: #9A4519;
+      --orange-solid: #B3531F;
+      --red: #C84444;
+      --red-soft: #FDECEC;
+      --red-ink: #8B1D1D;
+      --shadow: 0 1px 2px rgba(64, 52, 38, 0.03), 0 16px 36px -24px rgba(64, 52, 38, 0.22);
+      --shadow-lift: 0 2px 4px rgba(64, 52, 38, 0.04), 0 24px 44px -24px rgba(64, 52, 38, 0.28);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      line-height: 1.5;
+      background:
+        radial-gradient(1000px 640px at 90% -120px, rgba(217, 167, 106, 0.20), transparent 62%),
+        radial-gradient(860px 580px at -8% 18%, rgba(94, 142, 90, 0.10), transparent 58%),
+        linear-gradient(180deg, #FBF7F1 0%, var(--oat) 50%, #F4ECE1 100%);
+      background-color: #F8F2E9;
+      background-attachment: fixed;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+    h1, h2, h3 { text-wrap: balance; margin: 0; }
+    p { margin: 0; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(94, 142, 90, 0.35);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 1200;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 14px 34px rgba(46, 41, 37, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .toast.ok { background: var(--sage-dark); color: #fff; }
+    .toast.err { background: var(--red); color: #fff; }
+
+    /* ---------- Buttons & Inputs ---------- */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 13px;
+      padding: 9px 15px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.35;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+    }
+    button:hover { background: #FFFDF8; border-color: #D5C7B4; }
+    button:active { transform: translateY(1px) scale(0.985); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 10px; }
+
+    button.primary {
+      background: linear-gradient(180deg, #4F7D4B 0%, var(--sage-solid) 100%);
+      color: #fff;
+      border-color: var(--sage-solid);
+      box-shadow: 0 8px 18px -12px rgba(58, 99, 55, 0.8);
+    }
+    button.primary:hover { background: var(--sage-solid-hover); border-color: var(--sage-solid-hover); }
+    button.soft-blue { background: var(--blue-soft); color: var(--blue-ink); border-color: var(--blue-border); }
+    button.soft-sage { background: var(--sage-soft); color: var(--sage-dark); border-color: var(--sage-border); }
+    button.danger { background: var(--red-soft); color: var(--red-ink); border-color: rgba(200, 68, 68, 0.3); }
+    button.danger:hover { background: #FADADA; }
+
+    .pill-select {
+      width: auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      width: 100%;
+      font-family: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #FFFEFC;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--sage);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(94, 142, 90, 0.16);
+    }
+    textarea { line-height: 1.55; resize: vertical; }
+
+    /* ---------- Login View ---------- */
+    .login-wrap {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-top-right { position: fixed; top: 18px; right: 20px; z-index: 2; }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFCF6 100%);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 36px 28px 28px;
+      box-shadow: var(--shadow-lift);
+      text-align: center;
+    }
+    .bear-halo {
+      width: 118px;
+      height: 118px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFF9EF, var(--honey-soft));
+      border: 3px solid var(--sage-border);
+      box-shadow: 0 0 0 9px rgba(94, 142, 90, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: breathe 3.4s ease-in-out infinite;
+    }
+    .bear-halo img { width: 96px; height: 96px; object-fit: contain; }
+    @keyframes breathe { 0%, 100% { transform: scale(0.985); } 50% { transform: scale(1.03); } }
+    .login-card h1 { font-size: 1.48rem; font-weight: 800; margin-bottom: 8px; }
+    .login-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+    .pin-row { display: flex; gap: 10px; }
+    .pin-row input {
+      flex: 1;
+      text-align: center;
+      letter-spacing: 0.35em;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .login-note {
+      margin-top: 18px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--oat);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Unified Top-Nav Shell (PM v2.0 Prototype Layout) ---------- */
+    .shell {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-header {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FEFAF3 100%);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: var(--honey-soft);
+      border: 1.5px solid var(--honey-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-avatar img { width: 42px; height: 42px; object-fit: contain; }
+    .brand-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .header-utils { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-chip.live { background: var(--sage-soft); color: var(--sage-dark); }
+    .status-chip.paused { background: var(--blush); color: var(--blush-ink); }
+    .status-chip.rec { background: var(--sage-soft); color: var(--sage-dark); border: 1px solid var(--sage-border); }
+    .status-chip.blue { background: var(--blue-soft); color: var(--blue-ink); }
+
+    /* Horizontal 4-Tab Bar */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 12px;
+      border-top: 1px solid #EFE7DC;
+    }
+    .tab-btn {
+      padding: 9px 15px;
+      border-radius: 13px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .tab-btn:hover { background: var(--oat); }
+    .tab-btn.active {
+      background: var(--sage-solid);
+      color: #fff;
+      border-color: var(--sage-solid);
+      box-shadow: 0 8px 18px -12px rgba(58, 99, 55, 0.8);
+    }
+
+    /* ---------- Cards & Grids ---------- */
+    .tab-panel { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card.sage-accent { border: 2px solid var(--sage); background: linear-gradient(180deg, #FAFDFA 0%, #FFFFFF 48%); }
+    .card.sage-soft { background: #F1F7F0; border-color: var(--sage-border); }
+    .card.blue-soft { background: linear-gradient(135deg, var(--blue-soft) 0%, #FAFCFD 100%); border-color: var(--blue-border); }
+    .card.honey-soft { background: linear-gradient(135deg, var(--honey-soft) 0%, #FFFDF9 100%); border-color: var(--honey-border); }
+    .card.oat-soft { background: #FAF6F0; border-color: var(--border); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; line-height: 1.55; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Prototype Summary 3-Col Grid */
+    .summary-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .summary-tile {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .summary-tile.highlight { border-color: var(--sage-border); background: linear-gradient(180deg, #FFFFFF 0%, #F7FBF6 100%); }
+    .tile-k { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .tile-v { font-size: 1.02rem; font-weight: 800; color: var(--ink); }
+    .tile-v.sage { color: var(--sage-dark); }
+    .tile-hint { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+
+    /* Prototype 2-Col Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .grid-8-4 { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; align-items: start; }
+    .form-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-stack { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ---------- Event Timeline (3-Step Prototype Cards + Vertical Collage Thumb) ---------- */
+    .event-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px 16px;
+      background: #FAF6F0;
+      margin-top: 12px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .event-thumb-wrap {
+      flex-shrink: 0;
+      width: 132px;
+      position: relative;
+      cursor: zoom-in;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #1B1714;
+      box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.35);
+    }
+    .event-thumb-wrap img {
+      width: 100%;
+      max-height: 245px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+    }
+    .event-thumb-badge {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 22, 28, 0.84);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .event-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .event-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .event-time { font-size: 0.88rem; font-weight: 800; color: var(--ink); }
+    .step-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .step-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      font-size: 0.79rem;
+      line-height: 1.45;
+    }
+    .step-box.ok { border-color: var(--sage-border); background: #F7FBF6; }
+    .step-box.alert { border-color: rgba(200, 68, 68, 0.32); background: #FFF8F8; }
+    .step-box.warn { border-color: var(--honey-border); background: #FFFDF7; }
+    .step-title { font-weight: 800; margin-bottom: 3px; }
+    .step-box.ok .step-title { color: var(--sage-dark); }
+    .step-box.alert .step-title { color: var(--red-ink); }
+    .step-box.warn .step-title { color: var(--orange-ink); }
+    .step-desc { color: var(--muted); font-size: 0.76rem; word-break: break-word; }
+
+    /* ---------- Camera Pills & Rest Zones ---------- */
+    .source-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .source-pill {
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #FAF6F0;
+      color: var(--muted);
+    }
+    .source-pill.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+    .canvas-stage {
+      background: #1B1714;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #snapCanvas { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
+    .zones-wrap { display: flex; gap: 7px; flex-wrap: wrap; }
+    .zone-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      border: 1px solid rgba(224, 122, 63, 0.35);
+      color: var(--orange-ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zone-chip.active {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 2px rgba(224, 122, 63, 0.22);
+    }
+    .zone-chip button { padding: 0 4px; border: none; background: transparent; color: var(--orange-ink); font-size: 0.92rem; cursor: pointer; }
+
+    /* ---------- Advanced Editors & Maintenance ---------- */
+    .maint-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .maint-box { background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .maint-k { font-size: 0.73rem; color: var(--muted); }
+    .maint-v { font-size: 0.9rem; font-weight: 800; margin-top: 2px; }
+    .code-editor {
+      width: 100%;
+      min-height: 210px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      background: #FCF9F4;
+      margin-top: 10px;
+    }
+    .inline-tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ---------- Lightbox Modal for Full Vertical 3-Frame Collage ---------- */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(18, 16, 14, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox-inner {
+      max-width: 560px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: calc(92vh - 52px);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      object-fit: contain;
+    }
+
+    /* ---------- 25-Frame Action Replay Modal ---------- */
+    .seq-inner {
+      max-width: 720px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .seq-stage {
+      position: relative;
+      background: #141210;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .seq-stage img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+    }
+    .seq-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(20, 18, 16, 0.78);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .seq-badge.zero { background: rgba(196, 82, 58, 0.92); }
+    .seq-counter {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(20, 18, 16, 0.78);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .seq-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .seq-scrubber {
+      width: 100%;
+      accent-color: var(--sage-dark);
+      cursor: pointer;
+    }
+    .seq-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note { font-size: 0.76rem; color: var(--muted); text-align: center; padding: 6px 4px 16px; line-height: 1.6; }
+
+    @media (max-width: 900px) {
+      .summary-3, .grid-2, .grid-8-4, .step-grid { grid-template-columns: 1fr; }
+      .event-card { flex-direction: column; }
+      .event-thumb-wrap { width: 100%; max-width: 240px; }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 12px 12px 28px; }
+      .top-header, .card { padding: 15px; border-radius: 20px; }
+      .form-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Full-Screen Vertical 3-Frame Collage Lightbox -->
+  <div id="lightbox" class="lightbox hidden" onclick="closeLightbox()">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="3-frame vertical collage" />
+      <button class="sm" onclick="closeLightbox()">✕ <span data-i18n="btn_close">关闭预览</span></button>
+    </div>
+  </div>
+
+  <!-- 25-Frame Action Replay Modal -->
+  <div id="seqModal" class="lightbox hidden" onclick="closeSequencePlayer()">
+    <div class="seq-inner" onclick="event.stopPropagation()">
+      <div class="card-head" style="margin-bottom:0;align-items:center;">
+        <h3 class="card-title" id="seqTitle">🎞️ <span data-i18n="seq_modal_title">25 秒动作回放</span></h3>
+        <button class="sm" onclick="closeSequencePlayer()">✕ <span data-i18n="btn_close">关闭预览</span></button>
+      </div>
+      <div class="seq-stage">
+        <img id="seqImg" src="" alt="Event action sequence frame" />
+        <span id="seqOffsetBadge" class="seq-badge">0.0s</span>
+        <span id="seqCounter" class="seq-counter">1 / 1</span>
+      </div>
+      <div class="seq-controls">
+        <input id="seqScrubber" class="seq-scrubber" type="range" min="0" max="0" value="0" oninput="seekSequence(Number(this.value))" />
+        <div class="seq-bar">
+          <div class="btn-row">
+            <button class="sm" onclick="stepSequence(-1)">⏮</button>
+            <button id="seqPlayBtn" class="sm primary" onclick="toggleSequencePlay()">▶ <span data-i18n="seq_play">播放</span></button>
+            <button class="sm" onclick="stepSequence(1)">⏭</button>
+          </div>
+          <div class="btn-row">
+            <button class="sm source-pill" data-speed="0.5" onclick="setSequenceSpeed(0.5)">0.5×</button>
+            <button class="sm source-pill active" data-speed="1" onclick="setSequenceSpeed(1)">1×</button>
+            <button class="sm source-pill" data-speed="2" onclick="setSequenceSpeed(2)">2×</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-top-right">
+      <select class="pill-select" onchange="setUiLang(this.value)" id="loginLangSelect" aria-label="Language">
+        <option value="zh">🌐 简体中文</option>
+        <option value="en">🌐 English</option>
+      </select>
+    </div>
+    <div class="login-card">
+      <div class="bear-halo">
+        <img src="/assets/mipo_bear_wave.png" alt="Mipo" />
+      </div>
+      <h1 data-i18n="login_title">毛毛家庭管理台 · Mipo Home</h1>
+      <p data-i18n="login_desc">用主力手机扫描旧手机「设置」里的二维码即可免输码直达，或在下方输入 6 位局域网访问码解锁。</p>
+      <div class="pin-row" dir="ltr">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" dir="ltr" />
+        <button class="primary" onclick="login()" data-i18n="btn_unlock">解锁进入</button>
+      </div>
+      <div class="login-note" data-i18n="login_footer">
+        居家安全辅助伙伴，非医疗设备 · 仅限同一 Wi-Fi 局域网访问
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE (PM v2.0 TOP-NAV LAYOUT) ==================== -->
+  <div id="appView" class="shell hidden">
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-group">
+          <div class="brand-avatar">
+            <img id="headerBearImg" src="/assets/mipo_bear_wave.png" alt="Mipo" />
+          </div>
+          <div>
+            <div class="brand-line">
+              <span class="brand-title" id="headerHomeTitle">Mipo Home</span>
+              <span id="headerStatusChip" class="status-chip paused">○ 待机</span>
+            </div>
+            <div class="brand-sub" id="headerSubtitle" data-i18n="hero_desc_live">毛毛正在安静守护家中画面。所有姿态识别都在本地完成，不上传无关画面。</div>
+          </div>
+        </div>
+
+        <div class="header-utils">
+          <button class="sm" onclick="refreshAll()" data-i18n="btn_refresh">↻ 刷新</button>
+          <select class="pill-select" onchange="setUiLang(this.value)" id="appLangSelect" aria-label="Language">
+            <option value="zh">🌐 简体中文</option>
+            <option value="en">🌐 English</option>
+          </select>
+          <button class="sm" onclick="logout()" data-i18n="btn_logout">退出</button>
+        </div>
+      </div>
+
+      <nav class="tab-bar">
+        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">🏠 <span data-i18n="tab_overview">总览</span></button>
+        <button class="tab-btn" data-tab="zones" onclick="switchTab('zones')">🖼️ <span data-i18n="tab_zones">画面与休息区</span></button>
+        <button class="tab-btn" data-tab="alerts" onclick="switchTab('alerts')">🔔 <span data-i18n="tab_alerts">家人提醒</span></button>
+        <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ <span data-i18n="tab_settings">设置</span></button>
+        <button class="tab-btn" data-tab="advanced" onclick="switchTab('advanced')">🛠️ <span data-i18n="tab_advanced">高级</span></button>
+      </nav>
+    </header>
+
+    <!-- ===== TAB 1: OVERVIEW & CARE TIMELINE (3 SUMMARY CARDS + TIMELINE DIRECTLY BELOW) ===== -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="summary-3" id="overviewCards"></div>
+
+      <div class="card" id="eventsAnchor">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title">📋 <span data-i18n="events_heading">守护事件时间线</span></h3>
+            <p class="card-sub" data-i18n="events_desc">每条记录清晰展示完整过程：毛毛发现异常 → 云端 AI 照片复核 → 是否通知家人 → 最终状态。</p>
+          </div>
+          <div class="btn-row">
+            <button class="sm" onclick="loadEvents()" data-i18n="btn_refresh">↻ 刷新</button>
+            <button class="sm danger" onclick="clearAllEvents()" data-i18n="btn_clear_events">🗑️ 清空历史事件</button>
+          </div>
+        </div>
+        <div id="eventsList"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: ROOMS, ALWAYS-ON 17-PT SKELETON & REST ZONES (8:4 SPLIT) ===== -->
+    <section id="tab-zones" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <div id="cameraSourcePills" class="source-pills"></div>
+          <div class="btn-row">
+            <button class="sm" id="autoRefreshBtn" onclick="toggleAutoRefresh()">⏱️ <span data-i18n="btn_auto_off">自动刷新：关</span></button>
+            <button class="sm" onclick="loadSnapshot()" data-i18n="btn_refresh_snap">↻ 刷新画面</button>
+          </div>
+        </div>
+
+        <div class="grid-8-4">
+          <div class="canvas-stage" dir="ltr">
+            <canvas id="snapCanvas" width="640" height="360" dir="ltr"></canvas>
+          </div>
+
+          <div class="form-stack">
+            <div class="card oat-soft" style="padding:16px;box-shadow:none;">
+              <h3 class="card-title" style="font-size:0.92rem;">🛋️ <span data-i18n="zones_card_title">沙发 / 床铺休息免打扰区</span></h3>
+              <p class="card-sub" data-i18n="zones_card_desc">按当前选中摄像头独立保存。拖拽空白处画新框，拖动 4 个圆点角可贴合斜拍沙发/床铺，拖动内部可整体挪动，点 ✏️ 可改名。</p>
+              <div id="zonesList" class="zones-wrap" style="margin-top:12px;"></div>
+              <div class="btn-row" style="margin-top:12px;">
+                <button class="sm" onclick="clearZones()" data-i18n="btn_clear_zones">清空区域</button>
+                <button class="sm primary" onclick="saveZones()" data-i18n="btn_save_zones">💾 保存休息区</button>
+              </div>
+            </div>
+
+            <div class="card sage-soft" style="padding:14px 16px;box-shadow:none;font-size:0.8rem;color:var(--sage-dark);line-height:1.55;" data-i18n="zones_skeleton_tip">
+              ✓ 17 点人体骨骼默认常开：无需额外开关，打开画面即可确认头部、髋部与脚踝都在镜头内。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: FAMILY ALERTS (ALERT MODE: CLOUD OR DIRECT) ===== -->
+    <section id="tab-alerts" class="tab-panel hidden">
+      <!-- Alert mode selector: Cloud (managed) or Direct (your own services) -->
+      <div class="card oat-soft" style="padding:16px 20px;">
+        <div class="card-head" style="margin-bottom:0;align-items:center;">
+          <div>
+            <h3 class="card-title">🔀 <span data-i18n="mode_switch_title">守护与通知模式（二选一）</span></h3>
+            <p class="card-sub" data-i18n="mode_switch_desc">云端模式只需填邮箱即可使用；直连模式用你自己的 AI 与提醒服务，不会向 Mipo Cloud 发送任何数据。</p>
+          </div>
+          <div class="source-pills">
+            <button id="modeBtnCloud" class="source-pill active" onclick="selectBackendMode('FREE_BETA_CLOUD')" data-i18n="mode_btn_cloud">☁️ 官方云模式（默认推荐）</button>
+            <button id="modeBtnLocal" class="source-pill" onclick="selectBackendMode('SELF_MANAGED')" data-i18n="mode_btn_local">🏠 直连模式</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-stack">
+        <!-- Mode 1: Cloud Mode (Cloud Free / Cloud Plus) -->
+        <div id="cloudModeCard" class="card sage-accent form-stack">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="status-chip rec" data-i18n="cloud_free_badge">☁️ 默认免费 · 每月 20 次云端 AI 复核</span>
+            <span id="cloudStatusBadge" class="status-chip paused">○</span>
+          </div>
+          <div>
+            <h3 class="card-title">✉️ <span data-i18n="sec_cloud_title">Cloud Free · 官方邮箱带图提醒与断线巡检</span></h3>
+            <p class="card-sub" data-i18n="sec_cloud_desc">填写邮箱并点击确认邮件即可激活：包含每月 20 次云端 AI 零留存三帧复核、alerts@mipohome.com 带图报警邮件、网页一键确认消音及 30 分钟断线提醒。</p>
+          </div>
+          <div id="cloudEmailForm" class="form-2">
+            <label class="field"><span data-i18n="lbl_cloud_email">主接收邮箱（必填）</span><input id="cfgCloudEmail" type="email" placeholder="name@example.com" dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_cloud_backup_email">备用家人邮箱（选填，同步接收与接手通知）</span><input id="cfgCloudBackupEmail" type="email" placeholder="family@example.com" dir="ltr" /></label>
+          </div>
+          <div id="cloudQuotaInfo" class="inline-tip" style="margin-top:0;"></div>
+          <div class="btn-row">
+            <button id="btnCloudActivate" class="primary" onclick="registerCloud()" data-i18n="btn_cloud_activate">✉️ 发送激活确认邮件</button>
+            <button id="btnCloudRefresh" class="soft-sage" onclick="refreshCloud()" data-i18n="btn_cloud_refresh">✓ 我已点击激活链接，确认状态</button>
+            <button id="btnCloudChangeEmail" class="sm hidden" onclick="toggleCloudEmailEditor()" data-i18n="btn_cloud_change_email">更换邮箱</button>
+            <button class="sm" onclick="runTest('/api/test/heartbeat')" data-i18n="btn_cloud_hb_test">💓 测试云端心跳</button>
+          </div>
+          <div style="font-size:0.77rem;color:var(--muted);line-height:1.5;" data-i18n="cloud_privacy_note">
+            ✓ 三帧拼图仅在云端易失内存完成复核与发信，0 字节云端留存；居家安全辅助伙伴，非医疗设备。
+          </div>
+
+          <!-- Cloud Plus Upgrade Entry -->
+          <div class="card blue-soft" style="padding:14px 16px;box-shadow:none;">
+            <div class="card-head" style="margin-bottom:6px;align-items:center;">
+              <h3 class="card-title" style="font-size:0.92rem;color:var(--blue-ink);" data-i18n="cloud_plus_card_title">✨ Cloud Plus 升级预留</h3>
+              <button class="sm soft-blue" onclick="upgradeCloudPlus()" data-i18n="btn_cloud_upgrade">✨ 了解 / 升级 Cloud Plus</button>
+            </div>
+            <p class="card-sub" style="color:var(--blue-ink);opacity:0.88;margin-top:0;" data-i18n="cloud_plus_card_desc">
+              每月 200 次云端 AI 三帧复核 · 无人确认时 30 通两级自动语音电话叫醒（支持按键确认消音）· 换机配置与账本云备份恢复。
+            </p>
+          </div>
+        </div>
+
+        <!-- Direct Mode: Pushover -->
+        <div id="pureLocalPushoverCard" class="card sage-accent form-stack hidden">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="status-chip rec" data-i18n="pushover_badge">⭐ 强烈推荐 · 仅约 $5 一次性买断</span>
+            <span id="pushoverStatusBadge" class="status-chip paused">○</span>
+          </div>
+          <div>
+            <h3 class="card-title">🔔 <span data-i18n="sec_pushover_title">Pushover 家人紧急强提醒</span></h3>
+            <p class="card-sub" data-i18n="sec_pushover_desc">半夜也能穿透手机静音/勿扰模式响铃，无人点「已知晓」时自动升级通知备用家人；无月费，一次买断终身可用。</p>
+          </div>
+          <div class="form-2">
+            <label class="field"><span>Pushover App Token</span><input id="cfgPoApp" type="password" placeholder="••••••" dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_po_pri">主联系人 User Key</span><input id="cfgPoPri" type="password" placeholder="••••••" dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_po_bak">备用联系人 Key（升级提醒）</span><input id="cfgPoBak" type="password" placeholder="••••••" dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_esc_wait">无人确认升级等待（秒）</span><input id="cfgEscWait" type="number" min="30" max="600" dir="ltr" /></label>
+          </div>
+          <div class="btn-row">
+            <button class="primary" onclick="saveConfig()" data-i18n="btn_save_reload">💾 保存并立即生效</button>
+            <button class="soft-sage" onclick="runTest('/api/test/pushover')" data-i18n="btn_test_push">🔔 发送测试通知（不写跌倒记录）</button>
+          </div>
+        </div>
+
+        <!-- Direct Mode: your own vision AI (BYOK) -->
+        <div id="advByokAiCard" class="card blue-soft form-stack hidden">
+          <div class="card-head" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title" style="color:var(--blue-ink);">🧠 <span data-i18n="sec_ai_title">BYOK · 自带视觉大模型照片复核</span></h3>
+              <p class="card-sub" style="color:var(--blue-ink);opacity:0.86;" data-i18n="sec_ai_desc">填入您自己的视觉模型密钥（兼容 OpenAI / DeepSeek / 通义千问 / Gemini 等）。毛毛检测到疑似跌倒时，发送竖排三帧拼图由云端 AI 按您选定的语言复核。</p>
+            </div>
+            <button class="sm" onclick="runTest('/api/test/ai')" data-i18n="btn_test_ai">🧪 测试 AI 连通</button>
+          </div>
+          <div class="form-2">
+            <label class="field"><span data-i18n="lbl_ai_url">模型接口地址 (Base URL)</span><input id="cfgAiBase" placeholder="https://api.openai.com/v1" dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_ai_model">视觉模型名称</span><input id="cfgAiModel" placeholder="gpt-4o-mini / qwen-vl-plus / ..." dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_ai_key">API Key（仅加密写入，不回显）</span><input id="cfgAiKey" type="password" placeholder="••••••" dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_ai_fallback">当毛毛无法连接您的模型时</span>
+              <select id="cfgAiFailOpen">
+                <option value="true" data-i18n="opt_ai_send">直接发送提醒给家人（安全优先，推荐）</option>
+                <option value="false" data-i18n="opt_ai_skip">跳过本次提醒</option>
+              </select>
+            </label>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="sm primary" onclick="saveConfig()" data-i18n="btn_save_reload">💾 保存并立即生效</button>
+          </div>
+        </div>
+
+        <!-- Direct Mode: external heartbeat watchdog -->
+        <div id="advWatchdogCard" class="card honey-soft form-stack hidden">
+          <div class="card-head" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title" style="color:var(--honey-ink);">💓 <span data-i18n="sec_hb_title">第三方心跳检测（断电/断网看门狗）</span></h3>
+              <p class="card-sub" style="color:var(--honey-ink);opacity:0.86;" data-i18n="sec_hb_desc">支持 Healthchecks.io / Uptime Kuma / 任意 HTTP Ping URL。家里停电或断网超时未收心跳即告警；留空不启用。</p>
+            </div>
+            <button class="sm" onclick="runTest('/api/test/heartbeat')" data-i18n="btn_test_hb">💓 发送测试心跳</button>
+          </div>
+          <div class="form-stack">
+            <label class="field"><span data-i18n="lbl_hb_provider">常用心跳服务参考</span>
+              <select id="hbProviderSelect" onchange="onHbProviderChanged()">
+                <option value="custom">Custom HTTP Ping / Webhook</option>
+                <option value="healthchecks">Healthchecks.io (https://hc-ping.com/...)</option>
+                <option value="uptimekuma">Uptime Kuma Push (https://.../api/push/...)</option>
+                <option value="betterstack">Better Stack Heartbeat</option>
+                <option value="cronitor">Cronitor Telemetry</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lbl_hb_url">心跳接收地址（留空表示关闭）</span>
+              <input id="cfgHcUrl" placeholder="https://hc-ping.com/your-uuid" dir="ltr" />
+            </label>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="sm primary" onclick="saveConfig()" data-i18n="btn_save_reload">💾 保存并立即生效</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ===== TAB 4: SETTINGS — HOME, CLOCK, SUMMARY & ACCESS ===== -->
+    <section id="tab-settings" class="tab-panel hidden">
+        <!-- Right: Home Name, Language, Companion Clock (SOS + Night Dim), Summary & PIN -->
+        <div class="card form-stack">
+          <div class="card-head" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">🏡 <span data-i18n="sec_home_title">家庭名称、语言、大时钟与简报</span></h3>
+              <p class="card-sub" data-i18n="sec_home_desc">自定义家庭名称、App 与告警语言、大时钟 SOS / 夜间暗屏、平安简报与访问码。</p>
+            </div>
+            <button id="btnSampleDigest" class="sm hidden" onclick="runTest('/api/test/digest')" data-i18n="btn_test_digest">📊 发送示例平安简报</button>
+          </div>
+
+          <div class="form-2">
+            <label class="field"><span data-i18n="lbl_home_name">家庭名称</span><input id="cfgHomeName" /></label>
+            <label class="field"><span data-i18n="lbl_digest">平安汇总简报周期</span>
+              <select id="cfgDigest">
+                <option value="WEEKLY">每周日 / Weekly (Sun)</option>
+                <option value="DAILY">每天 / Daily</option>
+                <option value="OFF">关闭 / Off</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lbl_app_lang">App 与时钟语言</span>
+              <select id="cfgAppLang">
+                <option value="">Follow Phone / 跟随手机系统</option>
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lbl_alert_lang">家人告警与 AI 回复语言</span>
+              <select id="cfgAlertLang">
+                <option value="">Same as App / 与界面一致</option>
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lbl_sos">大时钟界面显示 SOS 求助键</span>
+              <select id="cfgSos">
+                <option value="true">显示 / Shown</option>
+                <option value="false">隐藏（大时钟居中） / Hidden</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lbl_sos_hold">SOS 需长按 1.5 秒防误触</span>
+              <select id="cfgSosHold">
+                <option value="true">长按 1.5s / Hold 1.5s</option>
+                <option value="false">点击确认 / Tap + Confirm</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="lbl_night_start">夜间微光护眼开始（0–23 时）</span><input id="cfgNightStart" type="number" min="0" max="23" dir="ltr" /></label>
+            <label class="field"><span data-i18n="lbl_night_end">夜间微光护眼结束（0–23 时）</span><input id="cfgNightEnd" type="number" min="0" max="23" dir="ltr" /></label>
+            <label class="field" style="grid-column: 1 / -1;"><span data-i18n="lbl_new_pin">修改 6 位访问码（留空不变）</span>
+              <input id="cfgNewPin" type="password" maxlength="6" placeholder="••••••" dir="ltr" />
+            </label>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="primary" onclick="saveConfig()" data-i18n="btn_save_all">💾 保存全部设置</button>
+          </div>
+        </div>
+    </section>
+
+    <!-- ===== TAB 5: ADVANCED — RULES & HUB MAINTENANCE ===== -->
+    <section id="tab-advanced" class="tab-panel hidden">
+      <div id="advCloudModeBanner" class="card sage-soft" style="padding:14px 18px;font-size:0.84rem;color:var(--sage-dark);line-height:1.55;" data-i18n="adv_cloud_banner">
+        ☁️ 当前为云端模式：云端 AI 复核与 30 分钟断线提醒由云端自动托管。如需改用自有 AI Key、Pushover 或 Healthchecks，请在「家人提醒」切换到直连模式。
+      </div>
+      <div class="grid-2">
+        <!-- Cloud AI prompts are locked and never editable in the UI. Pose rules stay advanced-only. -->
+        <div class="card form-stack">
+          <div>
+            <h3 class="card-title">📝 <span data-i18n="rules_title">高级检测规则 (YAML)</span></h3>
+            <p class="card-sub" data-i18n="rules_desc">面向进阶用户的毛毛 17 点姿态判定参数，普通家庭保持默认即可。</p>
+          </div>
+          <div class="btn-row">
+            <button class="sm" id="btnToggleRules" onclick="toggleConfigEditor('rules')">📄 <span data-i18n="btn_edit_rules">编辑 mipo_rules.yaml</span></button>
+          </div>
+          <div id="rulesEditorWrap" class="hidden">
+            <div class="btn-row" style="justify-content:flex-end;">
+              <button class="sm" onclick="loadRules()" data-i18n="btn_reload_rules">↻ 重新读取</button>
+              <button class="sm danger" onclick="resetRules()" data-i18n="btn_reset_rules">恢复默认</button>
+              <button class="sm primary" onclick="saveRules()" data-i18n="btn_save_rules">💾 保存规则</button>
+            </div>
+            <textarea id="rulesEditor" class="code-editor" style="min-height:260px;" dir="ltr" spellcheck="false"></textarea>
+          </div>
+        </div>
+
+        <!-- 4. Tucked Hub Health & Remote Maintenance Controls (Moved here from Overview per Prototype!) -->
+        <div class="card oat-soft form-stack">
+          <div class="card-head" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">🔧 <span data-i18n="hw_title">毛毛主机健康与远程维护</span></h3>
+              <p class="card-sub" data-i18n="hw_desc">平时无需关注；仅在排查机身温度、推理帧率或需要暂停/重启守护时操作。</p>
+            </div>
+            <button class="sm" onclick="loadStatus()" data-i18n="btn_refresh">↻ 刷新</button>
+          </div>
+          <div id="maintGrid" class="maint-grid"></div>
+          <div class="btn-row">
+            <button class="sm primary" onclick="control('resume')" data-i18n="btn_resume">▶ 开启 / 恢复守护</button>
+            <button class="sm danger" onclick="control('pause')" data-i18n="btn_pause">⏸ 暂停守护</button>
+            <button class="sm" onclick="control('restart')" data-i18n="btn_restart">↻ 重启中枢</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note" data-i18n="footer_disclaimer">
+      毛毛（Mipo Home）是居家安全辅助伙伴，并非医疗设备；紧急情况请及时拨打急救电话。所有视频与设置严格保留在本地局域网内。
+    </div>
+  </div>
+
+  <script>
+    const CSRF = { 'X-OpenMipo-Request': '1', 'Content-Type': 'application/json' };
+    const SUPPORTED_LANGS = ['zh', 'en'];
+    const LOCALE_DIRS = {};
+    function detectInitialLang() {
+      const saved = localStorage.getItem('mipo_web_lang');
+      if (saved && SUPPORTED_LANGS.includes(saved)) return saved;
+      const nav = (navigator.language || 'en').toLowerCase();
+      if (nav.startsWith('zh')) return 'zh';
+      return 'en';
+    }
+    let uiLang = detectInitialLang();
+    let zones = [];
+    let snapImg = null;
+    let autoRefreshEnabled = localStorage.getItem('mipo_auto_refresh') !== '0';
+    let autoRefreshTimer = null;
+    let dragStart = null;
+    let dragCurrent = null;
+    let dragState = null;
+    let selectedZoneId = '';
+    let toastTimer = null;
+    let lastStatus = null;
+    let snapshotSources = [];
+    let selectedSourceId = localStorage.getItem('mipo_selected_cam') || '';
+    let activeEditor = '';
+    let currentBackendMode = 'FREE_BETA_CLOUD';
+
+    const I18N = {
+      "zh": {
+            "login_title": "毛毛家庭管理台 · Mipo Home",
+            "login_desc": "用主力手机扫描旧手机「设置」里的二维码即可免输码直达，或在下方输入 6 位局域网访问码解锁。",
+            "btn_unlock": "解锁进入",
+            "login_footer": "居家安全辅助伙伴，非医疗设备 · 仅限同一 Wi-Fi 局域网访问",
+            "brand_sub": "毛毛家庭局域网管理台",
+            "tab_overview": "总览",
+            "tab_zones": "画面与休息区",
+            "tab_alerts": "家人提醒",
+            "tab_advanced": "高级",
+            "btn_logout": "退出",
+            "overview_heading": "今日守护总览与事件",
+            "btn_refresh": "↻ 刷新",
+            "btn_resume": "▶ 开启 / 恢复守护",
+            "btn_pause": "⏸ 暂停守护",
+            "btn_restart": "↻ 重启中枢",
+            "btn_go_zones": "🖼️ 画面与休息区",
+            "zones_heading": "空间实时画面（17 点骨骼）与休息区",
+            "btn_auto_on": "自动刷新：开 (2s)",
+            "btn_auto_off": "自动刷新：关",
+            "btn_refresh_snap": "↻ 刷新画面",
+            "zones_card_title": "沙发 / 床铺休息免打扰区",
+            "zones_card_desc": "按当前选中摄像头独立保存。拖拽空白处画新框，拖动 4 个圆点角可贴合斜拍沙发/床铺，拖动内部可整体挪动，点 ✏️ 可改名。",
+            "btn_clear_zones": "清空区域",
+            "btn_save_zones": "💾 保存休息区",
+            "alerts_heading": "家人提醒与提醒方式",
+            "advanced_heading": "规则与主机维护",
+            "btn_save_all": "💾 保存全部设置",
+            "sec_pushover_title": "Pushover 家人紧急强提醒",
+            "pushover_badge": "⭐ 强烈推荐 · 仅约 $5 一次性买断",
+            "sec_pushover_desc": "半夜也能穿透手机静音/勿扰模式响铃，无人点「已知晓」时自动升级通知备用家人；无月费，一次买断终身可用。",
+            "btn_test_push": "🔔 发送测试通知（不写跌倒记录）",
+            "lbl_po_pri": "主联系人 User Key",
+            "lbl_po_bak": "备用联系人 Key（升级提醒）",
+            "lbl_esc_wait": "无人确认升级等待（秒）",
+            "sec_ai_title": "BYOK · 自带视觉大模型照片复核",
+            "sec_ai_desc": "填入您自己的视觉模型密钥（兼容 OpenAI / DeepSeek / 通义千问 / Gemini 等）。毛毛检测到疑似跌倒时，发送竖排三帧拼图由云端 AI 按您选定的语言复核。",
+            "btn_test_ai": "🧪 测试 AI 连通",
+            "lbl_ai_url": "模型接口地址 (Base URL)",
+            "lbl_ai_model": "视觉模型名称",
+            "lbl_ai_key": "API Key（仅加密写入，不回显）",
+            "lbl_ai_fallback": "当毛毛无法连接您的模型时",
+            "opt_ai_send": "直接发送提醒给家人（安全优先，推荐）",
+            "opt_ai_skip": "跳过本次提醒",
+            "ai_fallback_tip": "💡 提示：如果您的自带模型暂时连不上或欠费，选择「直接发送提醒」可避免漏报。",
+            "sec_home_title": "家庭名称、语言、大时钟与简报",
+            "sec_home_desc": "自定义家庭名称、App 与告警语言、大时钟 SOS / 夜间暗屏、平安简报与访问码。",
+            "btn_test_digest": "📊 发送示例平安简报",
+            "lbl_home_name": "家庭名称",
+            "lbl_app_lang": "App 与时钟语言",
+            "lbl_alert_lang": "家人告警与 AI 回复语言",
+            "lbl_sos": "大时钟界面显示 SOS 求助键",
+            "lbl_digest": "平安简报周期",
+            "lbl_new_pin": "修改 6 位访问码（留空不变）",
+            "sec_hb_title": "第三方心跳检测（可选，自由接入）",
+            "sec_hb_desc": "与 Pushover 独立。您可以接入任何支持 HTTP Ping 的心跳检测服务，用于家里停电/断网时提醒您；留空即不启用。",
+            "btn_test_hb": "💓 发送测试心跳",
+            "lbl_hb_provider": "常用心跳服务参考",
+            "lbl_hb_url": "心跳接收地址（留空表示关闭）",
+            "btn_save_reload": "💾 保存并立即生效",
+            "events_heading": "守护事件时间线",
+            "btn_clear_events": "🗑️ 清空历史事件",
+            "events_desc": "每条记录清晰展示完整过程：毛毛发现异常 → 云端 AI 照片复核 → 是否通知家人 → 最终状态。",
+            "prompt_title": "云端 AI 复核提示词（verify_system.txt）",
+            "prompt_desc": "共享配置源 openmipo/config/prompts/verify_system.txt。支持随时修改并立即热生效，需保留 JSON 中的 is_fall 字段。",
+            "btn_save_prompt": "💾 保存提示词",
+            "hw_title": "毛毛主机健康与远程维护",
+            "hw_desc": "平时无需关注；仅在排查机身温度、推理帧率或需要暂停/重启守护时操作。",
+            "rules_title": "高级检测规则 (YAML)",
+            "rules_desc": "面向进阶用户的毛毛 17 点姿态判定参数，普通家庭保持默认即可。",
+            "btn_reload_rules": "↻ 重新读取",
+            "btn_reset_rules": "恢复默认",
+            "btn_save_rules": "💾 保存规则",
+            "footer_disclaimer": "毛毛（Mipo Home）是居家安全辅助伙伴，并非医疗设备；紧急情况请及时拨打急救电话。所有视频与设置严格保留在本地局域网内。",
+            "st_guarding": "● 守护中",
+            "st_paused": "○ 已暂停 / 待机",
+            "hero_calm": "一切安好",
+            "hero_paused": "当前未开启守护",
+            "hero_desc_live": "毛毛本地 17 点姿态守护运行中 · 视频仅留在你的家庭 Wi-Fi",
+            "hero_desc_paused": "守护已暂停 · 可前往「高级 → 主机维护」随时恢复",
+            "no_events": "目前一切平静，暂无事件记录。",
+            "no_fp": "尚未手动保存任何误报样本。",
+            "no_snap": "暂无实时画面（请先开启守护，或选择在线摄像头后刷新）",
+            "rest_zone_prefix": "休息区 ",
+            "zone_rename_prompt": "请输入休息区名称（例如：客厅沙发、主卧床）：",
+            "zone_empty_hint": "当前镜头尚未设置休息区，可在左侧画面直接拖拽框出。",
+            "nav_active_cams": "📷 正在守护的摄像头",
+            "nav_no_cam": "尚未启用摄像头",
+            "nav_latest_activity": "📋 最近守护动态",
+            "nav_no_recent_alerts": "今天平静安稳，暂无预警",
+            "nav_scroll_timeline": "下滑查看下方事件时间线 ↓",
+            "maint_battery": "手机电量",
+            "maint_temp": "机身温度",
+            "maint_infer": "毛毛推理耗时",
+            "maint_frames": "已处理 / 静止跳帧",
+            "src_no_stream": "当前暂无在线画面源（开启守护后将在此列出每个摄像头）",
+            "pipe_sos": "🆘 手动按下 SOS",
+            "pipe_mipo_fall": "✅ 毛毛发现疑似跌倒",
+            "pipe_ai_confirmed": "✅ 云端 AI 判定：真跌倒",
+            "pipe_ai_false": "❌ 云端 AI 判定：非跌倒",
+            "pipe_ai_trunc": "⚠️ 云端 AI 返回截断 · 毛毛安全兜底",
+            "pipe_ai_unavail": "⚠️ 毛毛暂时连不上云端 AI · 安全兜底",
+            "pipe_ai_skip": "⏭️ 未启用云端 AI 复核",
+            "pipe_notify_blocked": "🔕 已拦截（未打扰家人）",
+            "pipe_notify_cancelled": "✋ 已取消发送提醒",
+            "pipe_notify_email": "📧 已发家人邮件提醒",
+            "pipe_notify_stage2": "🚨 已升级紧急推送 (Pushover 阶段2)",
+            "pipe_notify_pushover": "📣 已推送给家人 (Pushover)",
+            "pipe_notify_local": "📝 仅本地记录",
+            "pipe_notify_no_alert": "③ 未发送通知（仅本地记录）",
+            "pipe_res_filtered": "🟢 虚惊一场（无事）",
+            "pipe_res_local_only": "⚪ 仅本地记录（未通知）",
+            "btn_seq_replay": "25s 回放",
+            "seq_modal_title": "25 秒动作回放",
+            "seq_play": "播放",
+            "seq_pause": "暂停",
+            "btn_cloud_change_email": "更换邮箱",
+            "btn_cloud_resend_email": "重发 / 更换邮箱",
+            "btn_cancel": "取消",
+            "pipe_res_ack1": "✅ 家人已点确认",
+            "pipe_res_ack2": "✅ 升级后家人已确认",
+            "pipe_res_upright": "🧍 家人已自行起身",
+            "pipe_res_tap": "✋ 现场已手动取消",
+            "pipe_res_waiting": "⏳ 等待家人确认中",
+            "pipe_res_expired": "⚠️ 无人确认（已超时）",
+            "pipe_res_email": "📧 邮件已送达",
+            "pipe_res_logged": "✅ 已归档",
+            "btn_delete": "删除",
+            "toast_qr_ok": "扫码免密登录成功，欢迎回到毛毛家庭管理台！",
+            "toast_qr_expired": "二维码已过期，请在旧手机点「刷新二维码」或输入 6 位访问码",
+            "toast_welcome": "欢迎回到毛毛家庭管理台！",
+            "toast_bad_pin": "访问码不正确",
+            "toast_testing": "正在执行测试...",
+            "confirm_clear_events": "确定清空全部历史事件记录与截图吗？",
+            "zones_skeleton_tip": "✓ 17 点人体骨骼默认常开：无需额外开关，打开画面即可确认头部、髋部与脚踝都在镜头内。",
+            "lbl_sos_hold": "SOS 需长按 1.5 秒防误触",
+            "lbl_night_start": "夜间微光护眼开始（0–23 时）",
+            "lbl_night_end": "夜间微光护眼结束（0–23 时）",
+            "prompt_rules_title": "AI 提示词 (verify_system.txt) & 姿态规则 (YAML)",
+            "prompt_rules_desc": "运行机制：verify_system.txt 保持纯英文安全判别骨架以保证 JSON 最高稳定度；运行时毛毛会自动指令云端 AI 用您选定的语言回复观察结论。若误改导致 YAML/JSON 格式报错，毛毛自动回退默认出厂规则兜底。",
+            "btn_edit_prompt": "编辑 verify_system.txt",
+            "btn_edit_rules": "编辑 mipo_rules.yaml",
+            "btn_close": "关闭预览",
+            "thumb_zoom": "🔍 竖排 3 帧 · 点放大",
+            "tile_spaces": "当前守护空间",
+            "tile_spaces_hint": "毛毛本地 17 点引擎常开 · 零隐私外泄",
+            "tile_notify": "家人紧急通知通道",
+            "tile_notify_on": "⭐ Pushover 紧急强提醒",
+            "tile_notify_off": "尚未配置 Pushover",
+            "tile_notify_hint_on": "无人确认 %s 秒后自动升级强提醒",
+            "tile_notify_hint_off": "前往「家人提醒」，Pushover 约 $5 一次买断",
+            "tile_rhythm": "今日守护动态",
+            "nav_go_zones_link": "去空间与休息区查看画面 →",
+            "po_badge_on": "✓ 已启用",
+            "po_badge_off": "○ 未配置",
+            "pipe_mipo_desc": "停留地面满 10s，截取竖排关键三帧",
+            "pipe_sos_desc": "大时钟界面按下求助按钮",
+            "mode_switch_title": "家人提醒方式",
+            "mode_switch_desc": "云端模式只需填邮箱即可使用；直连模式用你自己的 AI 与提醒服务，不会向 Mipo Cloud 发送任何数据。",
+            "mode_btn_cloud": "☁️ 云端模式",
+            "mode_btn_local": "🏠 直连模式",
+            "cloud_free_badge": "☁️ 默认免费 · 每月 20 次云端 AI 复核",
+            "sec_cloud_title": "Cloud Free · 官方邮箱带图提醒与断线巡检",
+            "sec_cloud_desc": "填写邮箱并点击确认邮件即可激活：包含每月 20 次云端 AI 零留存三帧复核、alerts@mipohome.com 带图报警邮件、网页一键确认消音及 30 分钟断线提醒。",
+            "lbl_cloud_email": "主接收邮箱（必填）",
+            "lbl_cloud_backup_email": "备用家人邮箱（选填，同步接收与接手通知）",
+            "cloud_privacy_note": "✓ 三帧拼图仅在云端易失内存完成复核与发信，0 字节云端留存；居家安全辅助伙伴，非医疗设备。",
+            "btn_cloud_activate": "✉️ 发送激活确认邮件",
+            "btn_cloud_refresh": "✓ 我已点击激活链接，确认状态",
+            "btn_cloud_hb_test": "💓 测试云端心跳",
+            "cloud_plus_card_title": "✨ Cloud Plus 升级预留",
+            "cloud_plus_card_desc": "每月 200 次云端 AI 三帧复核 · 无人确认时 30 通两级自动语音电话叫醒（支持按键确认消音）· 换机配置与账本云备份恢复。",
+            "btn_cloud_upgrade": "✨ 了解 / 升级 Cloud Plus",
+            "cloud_badge_active": "✓ Cloud Free 已激活",
+            "cloud_badge_plus": "✨ Cloud Plus 已激活",
+            "cloud_badge_pending": "⏳ 待点邮件确认链接",
+            "cloud_badge_off": "○ 未激活",
+            "tile_cloud_on": "☁️ 云端模式已激活",
+            "tile_cloud_pending": "⏳ 待点击邮箱确认链接",
+            "tile_cloud_off": "☁️ 云端模式（待填邮箱激活）",
+            "tile_cloud_hint_on": "接收邮箱 %s · 本月剩余 %d 次 AI 复核",
+            "tile_cloud_hint_off": "前往「家人提醒」填邮箱即可免费激活",
+            "adv_cloud_banner": "☁️ 当前为云端模式：云端 AI 复核与 30 分钟断线提醒由云端自动托管。如需改用自有 AI Key、Pushover 或 Healthchecks，请在「家人提醒」切换到直连模式。",
+            "tab_settings": "设置"
+      },
+      "en": {
+            "login_title": "Mipo Home Console",
+            "login_desc": "Scan the QR code in the Mipo Home app (Settings tab) to sign in automatically, or enter the 6-digit browser code below.",
+            "btn_unlock": "Unlock",
+            "login_footer": "Home safety assistant, not a medical device · Local home Wi-Fi only",
+            "brand_sub": "Local Wi-Fi Companion Hub",
+            "tab_overview": "Overview",
+            "tab_zones": "Live View & Rest Zones",
+            "tab_alerts": "Family Alerts",
+            "tab_advanced": "Advanced",
+            "btn_logout": "Sign Out",
+            "overview_heading": "Home Overview & Events",
+            "btn_refresh": "↻ Refresh",
+            "btn_resume": "▶ Start / Resume",
+            "btn_pause": "⏸ Pause",
+            "btn_restart": "↻ Restart Hub",
+            "btn_go_zones": "🖼️ Live View & Rest Zones",
+            "zones_heading": "Room Live View (17-Point Skeleton) & Rest Zones",
+            "btn_auto_on": "Auto-Refresh: ON (2s)",
+            "btn_auto_off": "Auto-Refresh: OFF",
+            "btn_refresh_snap": "↻ Refresh Snapshot",
+            "zones_card_title": "Sofa & Bed Rest Exclusion Zones",
+            "zones_card_desc": "Saved per selected camera. Drag empty space to add a zone, drag the 4 corner dots to fit angled sofas/beds, drag inside to move, or tap ✏️ to rename.",
+            "btn_clear_zones": "Clear Zones",
+            "btn_save_zones": "💾 Save Rest Zones",
+            "alerts_heading": "Family Alerts & Alert Mode",
+            "advanced_heading": "Rules & Hub Maintenance",
+            "btn_save_all": "💾 Save All Settings",
+            "sec_pushover_title": "Pushover Emergency Family Alerts",
+            "pushover_badge": "⭐ Strongly Recommended · ~$5 One-Time",
+            "sec_pushover_desc": "Breaks through silent/Do-Not-Disturb mode at night and escalates to a backup family member if unconfirmed. One-time ~$5 app purchase, zero monthly fees.",
+            "btn_test_push": "🔔 Send Test Notification (No Fall Logged)",
+            "lbl_po_pri": "Primary User Key",
+            "lbl_po_bak": "Backup User Key (Escalation)",
+            "lbl_esc_wait": "Escalation Wait (seconds)",
+            "sec_ai_title": "BYOK · Bring Your Own Vision AI Review",
+            "sec_ai_desc": "Enter your own vision model API key (OpenAI, DeepSeek, Qwen, Gemini, etc.). Sends a vertical 3-frame collage and asks Cloud AI to reply in your selected language.",
+            "btn_test_ai": "🧪 Test AI Connection",
+            "lbl_ai_url": "API Base URL",
+            "lbl_ai_model": "Vision Model",
+            "lbl_ai_key": "API Key (write-only)",
+            "lbl_ai_fallback": "When Mipo Cannot Reach Your Model",
+            "opt_ai_send": "Send family alert directly (safety-first, recommended)",
+            "opt_ai_skip": "Skip this alert",
+            "ai_fallback_tip": "💡 Tip: Choosing \"Send family alert directly\" prevents missed emergencies if your own API key runs out of credit.",
+            "sec_home_title": "Home Name, Language, Clock Screen & Summary",
+            "sec_home_desc": "Customize home name, app & alert language, clock screen SOS / night dimming, all-clear summary, and browser PIN.",
+            "btn_test_digest": "📊 Send Sample Summary",
+            "lbl_home_name": "Home Name",
+            "lbl_app_lang": "App & Clock Language",
+            "lbl_alert_lang": "Family Alert & AI Reply Language",
+            "lbl_sos": "Show SOS Button on Clock Screen",
+            "lbl_digest": "Peace Summary Schedule",
+            "lbl_new_pin": "Change 6-Digit Browser Code (optional)",
+            "sec_hb_title": "External Heartbeat Watchdog (Optional)",
+            "sec_hb_desc": "Separate from Pushover. Plug in any HTTP heartbeat service you like to monitor power/Wi-Fi outages; leave blank to disable.",
+            "btn_test_hb": "💓 Send Test Ping",
+            "lbl_hb_provider": "Popular Heartbeat Services",
+            "lbl_hb_url": "Heartbeat Ping URL (leave blank to disable)",
+            "btn_save_reload": "💾 Save & Apply Live",
+            "events_heading": "Home Activity Timeline",
+            "btn_clear_events": "🗑️ Clear All Events",
+            "events_desc": "Each card shows the full flow: Mipo Check → Cloud AI Review → Family Alert → Final Status.",
+            "prompt_title": "Cloud AI Verification Prompt (verify_system.txt)",
+            "prompt_desc": "Shared cross-platform prompt from openmipo/config/prompts/verify_system.txt. Edit live without rebuilding; keep the is_fall JSON field.",
+            "btn_save_prompt": "💾 Save Prompt",
+            "hw_title": "Mipo Hub Health & Maintenance",
+            "hw_desc": "Tucked away for troubleshooting battery, temperature, FPS, or pausing/restarting Mipo.",
+            "rules_title": "Advanced Detection Rules (YAML)",
+            "rules_desc": "Fine-grained 17-point posture thresholds for advanced users.",
+            "btn_reload_rules": "↻ Reload",
+            "btn_reset_rules": "Reset Defaults",
+            "btn_save_rules": "💾 Save Rules",
+            "footer_disclaimer": "Mipo Home is a home safety assistant, not a medical device. Always call emergency services when needed. All video stays on your local Wi-Fi.",
+            "st_guarding": "● Active",
+            "st_paused": "○ Paused / Standby",
+            "hero_calm": "All Calm",
+            "hero_paused": "Paused",
+            "hero_desc_live": "Mipo's local 17-point pose guard is active · Video stays on your home Wi-Fi.",
+            "hero_desc_paused": "Paused · Resume anytime in Advanced → Hub Maintenance.",
+            "no_events": "All calm — no events recorded yet.",
+            "no_fp": "No manually saved false-alarm samples yet.",
+            "no_snap": "No snapshot yet (start Mipo or select an active camera and refresh)",
+            "rest_zone_prefix": "Rest Zone ",
+            "zone_rename_prompt": "Rename rest zone (e.g. Living Room Sofa, Bed):",
+            "zone_empty_hint": "No rest zones for this camera yet. Drag on the image to add one.",
+            "nav_active_cams": "📷 Active Cameras",
+            "nav_no_cam": "No camera active",
+            "nav_latest_activity": "📋 Latest Activity",
+            "nav_no_recent_alerts": "All calm — no recent alerts",
+            "nav_scroll_timeline": "Scroll to timeline below ↓",
+            "maint_battery": "Battery",
+            "maint_temp": "Temperature",
+            "maint_infer": "Local Inference",
+            "maint_frames": "Processed / Skipped",
+            "src_no_stream": "No active camera stream yet (enable a camera on the Hub phone)",
+            "pipe_sos": "🆘 Manual SOS",
+            "pipe_mipo_fall": "✅ Mipo Spotted Possible Fall",
+            "pipe_ai_confirmed": "✅ Cloud AI Confirmed Fall",
+            "pipe_ai_false": "❌ Cloud AI Says Not a Fall",
+            "pipe_ai_trunc": "⚠️ Cloud AI Truncated · Mipo Safety Fallback",
+            "pipe_ai_unavail": "⚠️ Mipo Could Not Reach Cloud AI · Safety Fallback",
+            "pipe_ai_skip": "⏭️ No Cloud AI Review",
+            "pipe_notify_blocked": "🔕 Blocked (No Disturbance)",
+            "pipe_notify_cancelled": "✋ Alert Cancelled",
+            "pipe_notify_email": "📧 Family Email Sent",
+            "pipe_notify_stage2": "🚨 Escalated Urgent Alert (Stage 2)",
+            "pipe_notify_pushover": "📣 Pushover Alert Sent",
+            "pipe_notify_local": "📝 Local Log Only",
+            "pipe_notify_no_alert": "③ No alert sent (local only)",
+            "pipe_res_filtered": "🟢 False Alarm Filtered",
+            "pipe_res_local_only": "⚪ Logged locally (no alert)",
+            "btn_seq_replay": "25s Replay",
+            "seq_modal_title": "25s Action Replay",
+            "seq_play": "Play",
+            "seq_pause": "Pause",
+            "btn_cloud_change_email": "Change email",
+            "btn_cloud_resend_email": "Resend / Change email",
+            "btn_cancel": "Cancel",
+            "pipe_res_ack1": "✅ Family Confirmed",
+            "pipe_res_ack2": "✅ Confirmed After Escalation",
+            "pipe_res_upright": "🧍 Stood Back Up",
+            "pipe_res_tap": "✋ Cancelled On-Site",
+            "pipe_res_waiting": "⏳ Waiting Confirmation",
+            "pipe_res_expired": "⚠️ Unconfirmed (Expired)",
+            "pipe_res_email": "📧 Email Delivered",
+            "pipe_res_logged": "✅ Logged",
+            "btn_delete": "Delete",
+            "toast_qr_ok": "Signed in via QR — welcome to Mipo Home!",
+            "toast_qr_expired": "QR code expired — refresh it on the Hub phone or enter the 6-digit code",
+            "toast_welcome": "Welcome back to Mipo Home!",
+            "toast_bad_pin": "Invalid PIN",
+            "toast_testing": "Running test...",
+            "confirm_clear_events": "Delete all historical events and thumbnails?",
+            "zones_skeleton_tip": "✓ 17-point skeleton stays ON by default — confirm head, hips, and ankles stay visible with zero extra toggles.",
+            "lbl_sos_hold": "Require 1.5s Hold to Trigger SOS",
+            "lbl_night_start": "Night Dim Start Hour (0–23)",
+            "lbl_night_end": "Night Dim End Hour (0–23)",
+            "prompt_rules_title": "Cloud AI Prompt (verify_system.txt) & Pose Rules (YAML)",
+            "prompt_rules_desc": "How it works: verify_system.txt stays in pure English as the safety rubric for best JSON accuracy. At runtime, Mipo automatically instructs Cloud AI to write its explanation in your selected language. If an edit breaks YAML/JSON syntax, Mipo safely falls back to factory defaults.",
+            "btn_edit_prompt": "Edit verify_system.txt",
+            "btn_edit_rules": "Edit mipo_rules.yaml",
+            "btn_close": "Close Preview",
+            "thumb_zoom": "🔍 3-Frame · Zoom",
+            "tile_spaces": "Active Spaces",
+            "tile_spaces_hint": "Mipo's on-device 17-point engine is always on · Private to your home network",
+            "tile_notify": "Family Alert Channel",
+            "tile_notify_on": "⭐ Pushover Emergency Alerts",
+            "tile_notify_off": "Pushover Not Configured",
+            "tile_notify_hint_on": "Escalates automatically if unconfirmed after %ss",
+            "tile_notify_hint_off": "Set up in Family Alerts (Pushover is about a $5 one-time app)",
+            "tile_rhythm": "Today’s Home Status",
+            "nav_go_zones_link": "Open Live View & Rest Zones →",
+            "po_badge_on": "✓ Active",
+            "po_badge_off": "○ Not Set",
+            "pipe_mipo_desc": "Remained down 10s · Captured vertical 3-frame sequence",
+            "pipe_sos_desc": "Clock screen SOS button pressed",
+            "mode_switch_title": "Alert Mode",
+            "mode_switch_desc": "Cloud Mode only needs your email. Direct uses your own AI and alert services and sends nothing to Mipo Cloud.",
+            "mode_btn_cloud": "☁️ Cloud Mode",
+            "mode_btn_local": "🏠 Direct Mode",
+            "cloud_free_badge": "☁️ Free Tier · 20 Monthly Cloud AI Reviews",
+            "sec_cloud_title": "Cloud Free · Email Photo Alerts & Outage Check",
+            "sec_cloud_desc": "Enter your email and tap the confirmation link: includes 20 monthly zero-retention Cloud AI 3-frame reviews, inline photo alerts from alerts@mipohome.com, one-tap web confirmation, and 30-minute outage alerts.",
+            "lbl_cloud_email": "Primary Alert Email (Required)",
+            "lbl_cloud_backup_email": "Backup Family Email (Optional)",
+            "cloud_privacy_note": "✓ 3-frame photos are reviewed in volatile memory only (0 cloud photo storage). Home safety assistant, not a medical device.",
+            "btn_cloud_activate": "✉️ Send Activation Email",
+            "btn_cloud_refresh": "✓ I’ve Clicked the Link · Confirm",
+            "btn_cloud_hb_test": "💓 Test Cloud Heartbeat",
+            "cloud_plus_card_title": "✨ Cloud Plus Upgrade",
+            "cloud_plus_card_desc": "200 monthly Cloud AI reviews · 30 two-stage automated wake-up phone calls (keypad confirm) · Replacement-phone settings & journal backup.",
+            "btn_cloud_upgrade": "✨ Upgrade to Cloud Plus",
+            "cloud_badge_active": "✓ Cloud Free Active",
+            "cloud_badge_plus": "✨ Cloud Plus Active",
+            "cloud_badge_pending": "⏳ Confirm Email Link",
+            "cloud_badge_off": "○ Not Activated",
+            "tile_cloud_on": "☁️ Mipo Cloud Active",
+            "tile_cloud_pending": "⏳ Pending Email Confirmation",
+            "tile_cloud_off": "☁️ Cloud Mode (Activate Email)",
+            "tile_cloud_hint_on": "Alert email %s · %d AI reviews left this month",
+            "tile_cloud_hint_off": "Open Family Alerts to activate free email alerts",
+            "adv_cloud_banner": "☁️ Cloud Mode is active. Cloud AI review and 30-minute outage checks run automatically. To use your own AI key, Pushover or Healthchecks, switch to Direct Mode in Family Alerts.",
+            "tab_settings": "Settings"
+      }
+};;
+
+    function t(key) { return (I18N[uiLang] && I18N[uiLang][key]) || I18N.en[key] || key; }
+
+    async function loadLocalePack(lang) {
+      try {
+        const res = await fetch(`/locales/${encodeURIComponent(lang)}.json`);
+        if (res.ok) {
+          const pack = await res.json();
+          if (pack && pack.web) {
+            I18N[lang] = { ...(I18N[lang] || {}), ...pack.web };
+          }
+          if (pack && pack._meta && pack._meta.dir) {
+            LOCALE_DIRS[lang] = pack._meta.dir;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function applyI18n() {
+      document.documentElement.lang = uiLang === 'zh' ? 'zh-CN' : uiLang;
+      document.documentElement.dir = LOCALE_DIRS[uiLang] === 'rtl' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (k) el.textContent = t(k);
+      });
+      const selLogin = document.getElementById('loginLangSelect');
+      const selApp = document.getElementById('appLangSelect');
+      if (selLogin) selLogin.value = uiLang;
+      if (selApp) selApp.value = uiLang;
+      updateAutoRefreshLabel();
+      if (lastStatus) renderStatus(lastStatus);
+      loadEvents();
+      drawCanvas();
+    }
+
+    async function setUiLang(nextLang) {
+      if (!SUPPORTED_LANGS.includes(nextLang)) return;
+      uiLang = nextLang;
+      localStorage.setItem('mipo_web_lang', uiLang);
+      await loadLocalePack(uiLang);
+      applyI18n();
+    }
+
+    function showToast(msg, isOk = true) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + (isOk ? 'ok' : 'err');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('show'); }, 3600);
+    }
+
+    function openLightbox(url) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    /* ---------- 25-Frame Action Replay Player ---------- */
+    let _seqFrames = [];
+    let _seqIdx = 0;
+    let _seqTimer = null;
+    let _seqSpeed = 1;
+
+    async function openSequencePlayer(eventId, label) {
+      try {
+        const res = await api(`/api/events/${encodeURIComponent(eventId)}/sequence`);
+        if (!res.ok) {
+          showToast('No action replay saved for this event.', false);
+          return;
+        }
+        const data = await res.json();
+        const frames = Array.isArray(data.frames) ? data.frames : [];
+        if (!frames.length) {
+          showToast('No action replay frames found.', false);
+          return;
+        }
+        _seqFrames = frames;
+        _seqIdx = 0;
+        document.getElementById('seqTitle').textContent = `🎞️ ${t('seq_modal_title')} · ${label || eventId}`;
+        const scrubber = document.getElementById('seqScrubber');
+        scrubber.max = String(Math.max(0, frames.length - 1));
+        scrubber.value = '0';
+        frames.forEach(f => { const pre = new Image(); pre.src = f.url; });
+        document.getElementById('seqModal').classList.remove('hidden');
+        renderSequenceFrame(0);
+        startSequencePlay();
+      } catch (_) {
+        showToast('Failed to load action replay.', false);
+      }
+    }
+
+    function renderSequenceFrame(idx) {
+      if (!_seqFrames.length) return;
+      _seqIdx = ((idx % _seqFrames.length) + _seqFrames.length) % _seqFrames.length;
+      const f = _seqFrames[_seqIdx];
+      document.getElementById('seqImg').src = f.url;
+      const off = Number(f.offset_sec || 0);
+      const badge = document.getElementById('seqOffsetBadge');
+      badge.textContent = (off > 0 ? '+' : '') + off.toFixed(1) + 's';
+      badge.classList.toggle('zero', Math.abs(off) < 0.6);
+      document.getElementById('seqCounter').textContent = `${_seqIdx + 1} / ${_seqFrames.length}`;
+      document.getElementById('seqScrubber').value = String(_seqIdx);
+    }
+
+    function seekSequence(idx) {
+      stopSequencePlay();
+      renderSequenceFrame(idx);
+    }
+
+    function stepSequence(delta) {
+      stopSequencePlay();
+      renderSequenceFrame(_seqIdx + delta);
+    }
+
+    function startSequencePlay() {
+      stopSequencePlay();
+      const intervalMs = Math.max(120, Math.round(700 / _seqSpeed));
+      const playBtn = document.getElementById('seqPlayBtn');
+      if (playBtn) playBtn.textContent = `⏸ ${t('seq_pause')}`;
+      _seqTimer = setInterval(() => renderSequenceFrame(_seqIdx + 1), intervalMs);
+    }
+
+    function stopSequencePlay() {
+      if (_seqTimer) {
+        clearInterval(_seqTimer);
+        _seqTimer = null;
+      }
+      const playBtn = document.getElementById('seqPlayBtn');
+      if (playBtn) playBtn.textContent = `▶ ${t('seq_play')}`;
+    }
+
+    function toggleSequencePlay() {
+      if (_seqTimer) stopSequencePlay();
+      else startSequencePlay();
+    }
+
+    function setSequenceSpeed(spd) {
+      _seqSpeed = spd;
+      document.querySelectorAll('#seqModal [data-speed]').forEach(b => {
+        b.classList.toggle('active', Number(b.getAttribute('data-speed')) === spd);
+      });
+      if (_seqTimer) startSequencePlay();
+    }
+
+    function closeSequencePlayer() {
+      stopSequencePlay();
+      document.getElementById('seqModal').classList.add('hidden');
+      document.getElementById('seqImg').src = '';
+      _seqFrames = [];
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeSequencePlayer();
+      } else if (!document.getElementById('seqModal').classList.contains('hidden')) {
+        if (e.key === 'ArrowLeft') stepSequence(-1);
+        else if (e.key === 'ArrowRight') stepSequence(1);
+        else if (e.key === ' ') { e.preventDefault(); toggleSequencePlay(); }
+      }
+    });
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === name));
+      const panel = document.getElementById('tab-' + name);
+      if (panel) panel.classList.remove('hidden');
+      if (name === 'zones') {
+        loadStatus().then(() => {
+          loadSnapshot();
+          if (autoRefreshEnabled) startAutoRefresh();
+        });
+      } else {
+        stopAutoRefresh();
+      }
+      if (name === 'overview') { loadStatus(); loadEvents(); }
+      if (name === 'alerts' || name === 'settings') { loadStatus(); }
+      if (name === 'advanced') { loadStatus(); }
+    }
+
+    function toggleConfigEditor() {
+      const rWrap = document.getElementById('rulesEditorWrap');
+      if (!rWrap) return;
+      if (activeEditor === 'rules') {
+        activeEditor = '';
+        rWrap.classList.add('hidden');
+        return;
+      }
+      activeEditor = 'rules';
+      rWrap.classList.remove('hidden');
+      loadRules();
+    }
+
+    function onHbProviderChanged() {
+      const sel = document.getElementById('hbProviderSelect').value;
+      const input = document.getElementById('cfgHcUrl');
+      const placeholders = {
+        custom: 'https://your-monitor.example.com/ping/...',
+        healthchecks: 'https://hc-ping.com/<your-uuid>',
+        uptimekuma: 'https://uptime.your-domain.com/api/push/<token>?status=up',
+        betterstack: 'https://uptime.betterstack.com/api/v1/heartbeat/<id>',
+        cronitor: 'https://cronitor.link/p/<api-key>/<monitor-key>',
+      };
+      input.placeholder = placeholders[sel] || placeholders.custom;
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { credentials: 'same-origin', ...opts });
+      if (res.status === 401 && url !== '/api/login') {
+        document.getElementById('appView').classList.add('hidden');
+        document.getElementById('loginView').classList.remove('hidden');
+      }
+      return res;
+    }
+
+    async function login() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return;
+      const res = await api('/api/login', { method: 'POST', headers: CSRF, body: JSON.stringify({ pin }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        showToast(t('toast_welcome'), true);
+        await refreshAll();
+      } else {
+        showToast(data.message || t('toast_bad_pin'), false);
+      }
+    }
+
+    document.getElementById('pinInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') login();
+    });
+
+    async function logout() {
+      await api('/api/logout', { method: 'POST', headers: CSRF });
+      location.reload();
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadStatus(), loadConfig(), loadEvents()]);
+      loadSnapshot();
+    }
+
+    async function loadStatus() {
+      const res = await api('/api/status');
+      if (!res.ok) return;
+      lastStatus = await res.json();
+      renderStatus(lastStatus);
+    }
+
+    function renderStatus(s) {
+      const homeName = s.home_name || 'My Home';
+      const running = !!s.watcher_running;
+      document.getElementById('headerHomeTitle').textContent = `${homeName} · Mipo Home`;
+      document.getElementById('headerBearImg').src = running ? '/assets/mipo_bear_wave.png' : '/assets/mipo_bear_relieved.png';
+
+      const chip = document.getElementById('headerStatusChip');
+      chip.textContent = running ? t('st_guarding') : t('st_paused');
+      chip.className = 'status-chip ' + (running ? 'live' : 'paused');
+      document.getElementById('headerSubtitle').textContent = running ? t('hero_desc_live') : t('hero_desc_paused');
+
+      // Per-camera locked source selector
+      snapshotSources = Array.isArray(s.snapshot_sources) ? s.snapshot_sources : [];
+      if (snapshotSources.length > 0 && !snapshotSources.some(src => src.id === selectedSourceId)) {
+        selectedSourceId = snapshotSources[0].id;
+        localStorage.setItem('mipo_selected_cam', selectedSourceId);
+      }
+      renderSourcePills();
+
+      // Prototype 3-Column Summary Cards on Tab 1
+      const activeCamLabel = s.active_sources || t('nav_no_cam');
+      const poOn = !!s.pushover_configured;
+      const escSec = s.escalation_wait_seconds || 120;
+      const lastAlert = s.last_alert_summary || t('nav_no_recent_alerts');
+      const isCloudMode = s.cloud_mode_selected !== false;
+      const cloudActive = !!s.cloud_active;
+      const cloudReg = !!s.cloud_registered;
+      const cloudEmail = s.cloud_email || '';
+      const cloudTier = s.cloud_tier || 'cloud_free';
+      const cloudRem = Number(s.cloud_quota_remaining ?? 20);
+      const isPlus = cloudTier === 'cloud_plus' || cloudTier === 'paid_cloud';
+
+      const poBadge = document.getElementById('pushoverStatusBadge');
+      if (poBadge) {
+        poBadge.textContent = poOn ? t('po_badge_on') : t('po_badge_off');
+        poBadge.className = 'status-chip ' + (poOn ? 'live' : 'paused');
+      }
+
+      const cBadge = document.getElementById('cloudStatusBadge');
+      if (cBadge) {
+        if (cloudActive) {
+          cBadge.textContent = isPlus ? t('cloud_badge_plus') : t('cloud_badge_active');
+          cBadge.className = 'status-chip live';
+        } else if (cloudReg) {
+          cBadge.textContent = t('cloud_badge_pending');
+          cBadge.className = 'status-chip paused';
+        } else {
+          cBadge.textContent = t('cloud_badge_off');
+          cBadge.className = 'status-chip paused';
+        }
+      }
+      const cInfo = document.getElementById('cloudQuotaInfo');
+      if (cInfo) {
+        if (cloudActive) {
+          cInfo.textContent = t('tile_cloud_hint_on').replace('%s', cloudEmail).replace('%d', String(cloudRem));
+          cInfo.classList.remove('hidden');
+        } else if (cloudReg) {
+          cInfo.textContent = `${t('tile_cloud_pending')} (${cloudEmail})`;
+          cInfo.classList.remove('hidden');
+        } else {
+          cInfo.classList.add('hidden');
+        }
+      }
+      // Hide activation email form & primary button once registered/verified unless user explicitly clicks "Change email"
+      const showForm = (!cloudReg && !cloudActive) || window._cloudEmailEditorOpen === true;
+      document.getElementById('cloudEmailForm')?.classList.toggle('hidden', !showForm);
+      document.getElementById('btnCloudActivate')?.classList.toggle('hidden', !showForm);
+      document.getElementById('btnCloudRefresh')?.classList.toggle('hidden', !cloudReg || cloudActive);
+      const chBtn = document.getElementById('btnCloudChangeEmail');
+      if (chBtn) {
+        chBtn.classList.toggle('hidden', !cloudReg && !cloudActive);
+        chBtn.textContent = showForm
+          ? t('btn_cancel')
+          : (cloudActive ? t('btn_cloud_change_email') : t('btn_cloud_resend_email'));
+      }
+
+      let notifyTitle, notifyHint;
+      if (isCloudMode) {
+        notifyTitle = cloudActive
+          ? (isPlus ? '✨ Cloud Plus' : t('tile_cloud_on'))
+          : (cloudReg ? t('tile_cloud_pending') : t('tile_cloud_off'));
+        notifyHint = cloudActive
+          ? t('tile_cloud_hint_on').replace('%s', cloudEmail).replace('%d', String(cloudRem))
+          : t('tile_cloud_hint_off');
+      } else {
+        notifyTitle = poOn ? t('tile_notify_on') : t('tile_notify_off');
+        notifyHint = poOn ? t('tile_notify_hint_on').replace('%s', String(escSec)) : t('tile_notify_hint_off');
+      }
+
+      document.getElementById('overviewCards').innerHTML = `
+        <div class="summary-tile highlight">
+          <div class="tile-k">${escapeHtml(t('tile_spaces'))}</div>
+          <div class="tile-v sage">${escapeHtml(activeCamLabel)}</div>
+          <div class="tile-hint">${escapeHtml(t('tile_spaces_hint'))}</div>
+        </div>
+        <div class="summary-tile">
+          <div class="tile-k">${escapeHtml(t('tile_notify'))}</div>
+          <div class="tile-v">${escapeHtml(notifyTitle)}</div>
+          <div class="tile-hint">${escapeHtml(notifyHint)}</div>
+        </div>
+        <div class="summary-tile">
+          <div class="tile-k">${escapeHtml(t('tile_rhythm'))}</div>
+          <div class="tile-v" style="font-size:0.94rem;">${escapeHtml(lastAlert)}</div>
+          <div class="tile-hint"><a href="javascript:void(0)" onclick="switchTab('zones')" style="color:var(--sage-dark);font-weight:700;text-decoration:none;">${escapeHtml(t('nav_go_zones_link'))}</a></div>
+        </div>
+      `;
+
+      // Hardware maintenance metrics tucked inside Tab 4
+      const temp = Number(s.battery?.temp_celsius ?? 0);
+      const battPct = s.battery?.percent ?? '--';
+      const thermal = s.battery?.thermal_state || 'NORMAL';
+      const maintItems = [
+        [t('maint_battery'), `${battPct}%`],
+        [t('maint_temp'), `${temp.toFixed(1)}°C (${thermal})`],
+        [t('maint_infer'), `${s.last_inference_ms ?? 0} ms · ${s.effective_fps ?? 0} FPS`],
+        [t('maint_frames'), `${s.frames_processed ?? 0} / ${s.frames_skipped_by_diff ?? 0}`],
+      ];
+      document.getElementById('maintGrid').innerHTML = maintItems.map(([k, v]) => `
+        <div class="maint-box"><div class="maint-k">${escapeHtml(k)}</div><div class="maint-v">${escapeHtml(v)}</div></div>
+      `).join('');
+    }
+
+    function renderSourcePills() {
+      const wrap = document.getElementById('cameraSourcePills');
+      if (!snapshotSources.length) {
+        wrap.innerHTML = `<span class="card-sub">${escapeHtml(t('src_no_stream'))}</span>`;
+        return;
+      }
+      wrap.innerHTML = snapshotSources.map(src => {
+        const icon = src.is_built_in ? '📱' : '📷';
+        const activeCls = src.id === selectedSourceId ? 'active' : '';
+        return `<button class="source-pill ${activeCls}" onclick="selectSnapshotSource('${escapeHtml(src.id)}')">${icon} ${escapeHtml(src.label)}</button>`;
+      }).join('');
+    }
+
+    function selectSnapshotSource(id) {
+      selectedSourceId = id;
+      localStorage.setItem('mipo_selected_cam', id);
+      selectedZoneId = '';
+      renderSourcePills();
+      renderZones();
+      drawCanvas();
+      loadSnapshot();
+    }
+
+    function applyModeVisibility() {
+      const isCloud = currentBackendMode !== 'SELF_MANAGED';
+      document.getElementById('modeBtnCloud')?.classList.toggle('active', isCloud);
+      document.getElementById('modeBtnLocal')?.classList.toggle('active', !isCloud);
+      document.getElementById('cloudModeCard')?.classList.toggle('hidden', !isCloud);
+      document.getElementById('pureLocalPushoverCard')?.classList.toggle('hidden', isCloud);
+      document.getElementById('btnSampleDigest')?.classList.toggle('hidden', isCloud);
+      document.getElementById('advCloudModeBanner')?.classList.toggle('hidden', !isCloud);
+      document.getElementById('advByokAiCard')?.classList.toggle('hidden', isCloud);
+      document.getElementById('advWatchdogCard')?.classList.toggle('hidden', isCloud);
+    }
+
+    async function selectBackendMode(nextMode) {
+      const target = nextMode === 'SELF_MANAGED' ? 'SELF_MANAGED' : 'FREE_BETA_CLOUD';
+      if (target === currentBackendMode) return;
+      const msg = target === 'SELF_MANAGED'
+        ? 'Switch to Direct Mode?\n\nCloud email alerts and 30-minute outage checks will STOP immediately. Make sure Pushover (or your own alert channel) is configured so family alerts are not missed.'
+        : 'Switch to Cloud Mode?\n\nDirect Pushover and custom AI settings will stop being used. Alerts will route exclusively through Mipo Cloud.';
+      if (!confirm(msg)) {
+        applyModeVisibility();
+        return;
+      }
+      currentBackendMode = target;
+      applyModeVisibility();
+      const res = await api('/api/config', {
+        method: 'PUT',
+        headers: CSRF,
+        body: JSON.stringify({ backend_mode: currentBackendMode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Mode updated', !!data.ok);
+      loadStatus();
+    }
+
+    function toggleCloudEmailEditor() {
+      window._cloudEmailEditorOpen = !window._cloudEmailEditorOpen;
+      if (lastStatus) renderStatus(lastStatus);
+    }
+
+    function validateEmailInput(raw) {
+      const clean = (raw || '').trim().toLowerCase();
+      if (!clean) return { ok: false, reason: 'Please enter an email address.' };
+      if (clean.length > 254 || /\s/.test(clean)) return { ok: false, reason: 'Email address cannot contain spaces.' };
+      const parts = clean.split('@');
+      if (parts.length !== 2 || !parts[0] || !parts[1]) return { ok: false, reason: 'Please enter a valid email address (e.g. name@gmail.com).' };
+      const [local, domain] = parts;
+      if (local.startsWith('.') || local.endsWith('.') || local.includes('..') || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}$/.test(local)) {
+        return { ok: false, reason: "The name before '@' is not valid." };
+      }
+      if (!domain.includes('.') || domain.startsWith('.') || domain.endsWith('.') || domain.includes('..')) {
+        return { ok: false, reason: 'Please enter a valid email domain (e.g. gmail.com).' };
+      }
+      const labels = domain.split('.');
+      if (labels.some(l => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l))) {
+        return { ok: false, reason: `Email domain format is invalid (${domain}).` };
+      }
+      const tld = labels[labels.length - 1];
+      const strictCom = new Set(['gmail', 'googlemail', 'icloud', 'msn', 'qq', '163', '126', 'foxmail', 'protonmail', 'aol']);
+      if (labels.length === 2 && strictCom.has(labels[0]) && tld !== 'com') {
+        return { ok: false, reason: `Invalid domain '${domain}' — did you mean '${labels[0]}.com'?` };
+      }
+      const badDomains = new Set(['example.com', 'example.org', 'example.net', 'test.com', 'localhost']);
+      const badTlds = new Set(['local', 'localhost', 'invalid', 'test', 'example', 'internal', 'lan']);
+      if (badDomains.has(domain) || badTlds.has(tld)) {
+        return { ok: false, reason: `Please enter a real email address instead of ${domain}.` };
+      }
+      return { ok: true, normalized: clean };
+    }
+
+    async function registerCloud() {
+      const email = document.getElementById('cfgCloudEmail').value.trim();
+      const backupEmail = document.getElementById('cfgCloudBackupEmail').value.trim();
+      const primaryCheck = validateEmailInput(email);
+      if (!primaryCheck.ok) {
+        showToast(primaryCheck.reason, false);
+        return;
+      }
+      if (backupEmail) {
+        const backupCheck = validateEmailInput(backupEmail);
+        if (!backupCheck.ok) {
+          showToast('Backup email: ' + backupCheck.reason, false);
+          return;
+        }
+      }
+      const res = await api('/api/cloud/register', {
+        method: 'POST',
+        headers: CSRF,
+        body: JSON.stringify({ email, backup_email: backupEmail }),
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Sent', !!data.ok);
+      if (data.ok) {
+        window._cloudEmailEditorOpen = false;
+      }
+      currentBackendMode = 'FREE_BETA_CLOUD';
+      applyModeVisibility();
+      await Promise.all([loadStatus(), loadConfig()]);
+    }
+
+    async function refreshCloud() {
+      const res = await api('/api/cloud/refresh', { method: 'POST', headers: CSRF });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Refreshed', !!data.ok);
+      await Promise.all([loadStatus(), loadConfig()]);
+    }
+
+    async function upgradeCloudPlus() {
+      const res = await api('/api/cloud/checkout', { method: 'POST', headers: CSRF });
+      const data = await res.json().catch(() => ({}));
+      if (data.checkout_url) {
+        window.open(data.checkout_url, '_blank', 'noopener');
+      }
+      showToast(data.message || 'Cloud Plus', !!data.ok);
+    }
+
+    async function loadConfig() {
+      const res = await api('/api/config');
+      if (!res.ok) return;
+      const c = await res.json();
+      currentBackendMode = c.backend_mode === 'SELF_MANAGED' ? 'SELF_MANAGED' : 'FREE_BETA_CLOUD';
+      applyModeVisibility();
+      const cl = c.cloud || {};
+      document.getElementById('cfgCloudEmail').value = cl.email || '';
+      document.getElementById('cfgCloudBackupEmail').value = cl.backup_email || '';
+      document.getElementById('cfgHomeName').value = c.home_name || 'My Home';
+      document.getElementById('cfgAppLang').value = c.app_language || '';
+      document.getElementById('cfgAlertLang').value = c.alert_language || '';
+      document.getElementById('cfgSos').value = String(c.show_sos_button_on_guard_screen !== false);
+      document.getElementById('cfgSosHold').value = String(c.sos_hold_to_trigger !== false);
+      document.getElementById('cfgNightStart').value = parseInt(String(c.night_dim_start || '21').split(':')[0], 10);
+      document.getElementById('cfgNightEnd').value = parseInt(String(c.night_dim_end || '7').split(':')[0], 10);
+      const sm = c.self_managed || {};
+      document.getElementById('cfgDigest').value = sm.digest_schedule || 'WEEKLY';
+      document.getElementById('cfgAiBase').value = sm.ai_base_url || '';
+      document.getElementById('cfgAiModel').value = sm.ai_model || '';
+      document.getElementById('cfgAiFailOpen').value = String(sm.ai_fail_open !== false);
+      document.getElementById('cfgEscWait').value = sm.escalation_wait_seconds || 120;
+      document.getElementById('cfgHcUrl').value = sm.healthchecks_url || '';
+      zones = (Array.isArray(c.exclusion_zones) ? c.exclusion_zones : []).map(normalizeZone);
+      renderZones();
+      drawCanvas();
+    }
+
+    async function saveConfig() {
+      const sm = {
+        ai_base_url: document.getElementById('cfgAiBase').value.trim(),
+        ai_model: document.getElementById('cfgAiModel').value.trim(),
+        ai_fail_open: document.getElementById('cfgAiFailOpen').value === 'true',
+        escalation_wait_seconds: parseInt(document.getElementById('cfgEscWait').value || '120', 10),
+        digest_schedule: document.getElementById('cfgDigest').value,
+        healthchecks_url: document.getElementById('cfgHcUrl').value.trim(),
+      };
+      const aiKey = document.getElementById('cfgAiKey').value.trim();
+      const poApp = document.getElementById('cfgPoApp').value.trim();
+      const poPri = document.getElementById('cfgPoPri').value.trim();
+      const poBak = document.getElementById('cfgPoBak').value.trim();
+      if (aiKey) sm.ai_api_key = aiKey;
+      if (poApp) sm.pushover_app_token = poApp;
+      if (poPri) sm.pushover_primary_key = poPri;
+      if (poBak) sm.pushover_backup_key = poBak;
+
+      const ns = Math.min(23, Math.max(0, parseInt(document.getElementById('cfgNightStart').value || '21', 10) || 21));
+      const ne = Math.min(23, Math.max(0, parseInt(document.getElementById('cfgNightEnd').value || '7', 10) || 7));
+      const payload = {
+        home_name: document.getElementById('cfgHomeName').value.trim(),
+        operating_mode: 'GUARD_SCREEN',
+        backend_mode: currentBackendMode,
+        app_language: document.getElementById('cfgAppLang').value,
+        alert_language: document.getElementById('cfgAlertLang').value,
+        show_sos_button_on_guard_screen: document.getElementById('cfgSos').value === 'true',
+        sos_hold_to_trigger: document.getElementById('cfgSosHold').value === 'true',
+        night_dim_start: String(ns).padStart(2, '0') + ':00',
+        night_dim_end: String(ne).padStart(2, '0') + ':00',
+        exclusion_zones: zones,
+        self_managed: sm,
+      };
+      const newPin = document.getElementById('cfgNewPin').value.trim();
+      if (newPin) payload.new_admin_pin = newPin;
+
+      const res = await api('/api/config', { method: 'PUT', headers: CSRF, body: JSON.stringify(payload) });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Saved', !!data.ok);
+      ['cfgAiKey', 'cfgPoApp', 'cfgPoPri', 'cfgPoBak', 'cfgNewPin'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      setTimeout(loadStatus, 1200);
+    }
+
+    async function control(action) {
+      const res = await api('/api/control/' + action, { method: 'POST', headers: CSRF });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || action, !!data.ok);
+      setTimeout(() => { loadStatus().then(() => loadSnapshot()); }, 1600);
+    }
+
+    async function runTest(endpoint) {
+      showToast(t('toast_testing'), true);
+      const res = await api(endpoint, { method: 'POST', headers: CSRF });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Done', !!data.ok);
+    }
+
+    /* ---------- Prototype 3-Column Event Pipeline Cards ---------- */
+    function buildEventStepCards(ev) {
+      const trigger = ev.trigger_source || 'VISION_DWELL';
+      const verdict = ev.ai_verdict || 'SKIPPED';
+      const res = ev.resolution || '';
+      const confPct = typeof ev.ai_confidence === 'number' ? ` (${Math.round(ev.ai_confidence * 100)}%)` : '';
+
+      const s1 = trigger === 'MANUAL_SOS'
+        ? { cls: 'alert', title: t('pipe_sos'), desc: t('pipe_sos_desc') }
+        : { cls: 'warn', title: t('pipe_mipo_fall'), desc: t('pipe_mipo_desc') };
+
+      let s2;
+      if (verdict === 'CONFIRMED_SUSPECTED_FALL' || verdict === 'CONFIRMED_FALL') {
+        s2 = { cls: 'alert', title: `${t('pipe_ai_confirmed')}${confPct}`, desc: ev.ai_reason || '' };
+      } else if (verdict === 'FILTERED_FALSE_POSITIVE') {
+        s2 = { cls: 'ok', title: `${t('pipe_ai_false')}${confPct}`, desc: ev.ai_reason || '' };
+      } else if (verdict === 'UNAVAILABLE_FAIL_OPEN') {
+        const isLen = (ev.ai_reason || '').includes('finish=length');
+        s2 = { cls: 'warn', title: isLen ? t('pipe_ai_trunc') : t('pipe_ai_unavail'), desc: ev.ai_reason || '' };
+      } else {
+        s2 = { cls: '', title: t('pipe_ai_skip'), desc: ev.ai_reason || '' };
+      }
+
+      const isUnverifiedLocalOnly = res === 'SILENT_FILTERED' && verdict === 'SKIPPED';
+
+      let notifyTitle;
+      if (isUnverifiedLocalOnly) notifyTitle = t('pipe_notify_no_alert');
+      else if (res === 'SILENT_FILTERED' || res === 'SUPPRESSED_CROSS_ROOM') notifyTitle = t('pipe_notify_blocked');
+      else if (res === 'CANCELLED_BY_TAP' || res === 'CANCELLED_BY_UPRIGHT_RECOVERY') notifyTitle = t('pipe_notify_cancelled');
+      else if (res === 'CLOUD_EMAIL_SENT') notifyTitle = t('pipe_notify_email');
+      else if (res === 'STAGE2_ACKNOWLEDGED') notifyTitle = t('pipe_notify_stage2');
+      else if (res === 'STAGE1_ACKNOWLEDGED' || res === 'WAITING_ACK' || res === 'EXPIRED_UNACKNOWLEDGED') notifyTitle = t('pipe_notify_pushover');
+      else notifyTitle = t('pipe_notify_local');
+
+      let resBadge, resCls = 'ok';
+      if (isUnverifiedLocalOnly) { resBadge = t('pipe_res_local_only'); resCls = ''; }
+      else if (res === 'SILENT_FILTERED' || res === 'SUPPRESSED_CROSS_ROOM') resBadge = t('pipe_res_filtered');
+      else if (res === 'STAGE1_ACKNOWLEDGED') resBadge = t('pipe_res_ack1');
+      else if (res === 'STAGE2_ACKNOWLEDGED') resBadge = t('pipe_res_ack2');
+      else if (res === 'CANCELLED_BY_UPRIGHT_RECOVERY') resBadge = t('pipe_res_upright');
+      else if (res === 'CANCELLED_BY_TAP') resBadge = t('pipe_res_tap');
+      else if (res === 'WAITING_ACK') { resBadge = t('pipe_res_waiting'); resCls = 'warn'; }
+      else if (res === 'EXPIRED_UNACKNOWLEDGED') { resBadge = t('pipe_res_expired'); resCls = 'alert'; }
+      else if (res === 'CLOUD_EMAIL_SENT') resBadge = t('pipe_res_email');
+      else { resBadge = t('pipe_res_logged'); resCls = ''; }
+
+      return {
+        resBadge,
+        resCls,
+        html: `
+          <div class="step-grid">
+            <div class="step-box ${s1.cls}">
+              <div class="step-title">${escapeHtml(s1.title)}</div>
+              <div class="step-desc">${escapeHtml(s1.desc)}</div>
+            </div>
+            <div class="step-box ${s2.cls}">
+              <div class="step-title">${escapeHtml(s2.title)}</div>
+              <div class="step-desc">${escapeHtml(s2.desc)}</div>
+            </div>
+            <div class="step-box ${resCls}">
+              <div class="step-title">${escapeHtml(notifyTitle)}</div>
+              <div class="step-desc">${escapeHtml(resBadge)}</div>
+            </div>
+          </div>
+        `
+      };
+    }
+
+    async function loadEvents() {
+      const res = await api('/api/events');
+      if (!res.ok) return;
+      const data = await res.json();
+      const list = data.events || [];
+      if (!list.length) {
+        document.getElementById('eventsList').innerHTML = `<p class="card-sub" style="padding:14px 0;">${escapeHtml(t('no_events'))}</p>`;
+        return;
+      }
+      document.getElementById('eventsList').innerHTML = list.map(ev => {
+        const steps = buildEventStepCards(ev);
+        const imgHtml = ev.has_collage_preview
+          ? `<div class="event-thumb-wrap" onclick="openLightbox('${escapeHtml(ev.collage_url)}')">
+               <img src="${escapeHtml(ev.collage_url)}" alt="Vertical 3-frame collage" />
+               <span class="event-thumb-badge">${escapeHtml(t('thumb_zoom'))}</span>
+             </div>`
+          : '';
+        const chipCls = steps.resCls === 'ok' ? 'live' : 'paused';
+        const seqBtn = ev.has_sequence
+          ? `<button class="sm soft-sage" onclick="openSequencePlayer('${escapeHtml(ev.event_id)}', '${escapeHtml(ev.room || '')}')">🎞️ ${escapeHtml(t('btn_seq_replay'))}</button>`
+          : '';
+        return `<div class="event-card">
+          ${imgHtml}
+          <div class="event-main">
+            <div class="event-top">
+              <span class="event-time">🕒 ${escapeHtml(ev.timestamp || '')} · ${escapeHtml(ev.room || '')}</span>
+              <div class="btn-row">
+                <span class="status-chip ${chipCls}">${escapeHtml(steps.resBadge)}</span>
+                ${seqBtn}
+                <button class="sm danger" onclick="deleteEvent('${escapeHtml(ev.event_id)}')">🗑️ ${escapeHtml(t('btn_delete'))}</button>
+              </div>
+            </div>
+            ${steps.html}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function deleteEvent(id) {
+      const res = await api(`/api/events/${encodeURIComponent(id)}`, { method: 'DELETE', headers: CSRF });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Deleted', !!data.ok);
+      loadEvents();
+    }
+
+    async function clearAllEvents() {
+      if (!confirm(t('confirm_clear_events'))) return;
+      const res = await api('/api/events', { method: 'DELETE', headers: CSRF });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Cleared', !!data.ok);
+      loadEvents();
+    }
+
+    /* ---------- Live Snapshot & Rest Zones ---------- */
+    function updateAutoRefreshLabel() {
+      const span = document.querySelector('#autoRefreshBtn span');
+      if (span) span.textContent = t(autoRefreshTimer ? 'btn_auto_on' : 'btn_auto_off');
+    }
+    function startAutoRefresh() {
+      if (autoRefreshTimer) return;
+      autoRefreshTimer = setInterval(loadSnapshot, 2000);
+      updateAutoRefreshLabel();
+    }
+    function stopAutoRefresh() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+      updateAutoRefreshLabel();
+    }
+    function toggleAutoRefresh() {
+      autoRefreshEnabled = !autoRefreshTimer;
+      localStorage.setItem('mipo_auto_refresh', autoRefreshEnabled ? '1' : '0');
+      if (autoRefreshEnabled) {
+        startAutoRefresh();
+        loadSnapshot();
+      } else {
+        stopAutoRefresh();
+      }
+    }
+
+    function loadSnapshot() {
+      const img = new Image();
+      img.onload = () => {
+        snapImg = img;
+        const cv = document.getElementById('snapCanvas');
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          cv.width = img.naturalWidth;
+          cv.height = img.naturalHeight;
+        }
+        drawCanvas();
+      };
+      img.onerror = () => {
+        snapImg = null;
+        drawCanvas();
+      };
+      const srcParam = selectedSourceId ? `&source=${encodeURIComponent(selectedSourceId)}` : '';
+      img.src = `/api/snapshot.jpg?overlay=true${srcParam}&t=${Date.now()}`;
+    }
+
+    function clamp01(v) { return Math.max(0, Math.min(1, Number(v) || 0)); }
+
+    function normalizeZone(z) {
+      let pts = Array.isArray(z.points) && z.points.length >= 3
+        ? z.points.slice(0, 8).map(p => ({ x: clamp01(p.x), y: clamp01(p.y) }))
+        : null;
+      if (!pts) {
+        const x1 = clamp01(Math.min(z.x1 ?? 0, z.x2 ?? 0));
+        const y1 = clamp01(Math.min(z.y1 ?? 0, z.y2 ?? 0));
+        const x2 = clamp01(Math.max(z.x1 ?? 0, z.x2 ?? 0));
+        const y2 = clamp01(Math.max(z.y1 ?? 0, z.y2 ?? 0));
+        pts = [
+          { x: x1, y: y1 },
+          { x: x2, y: y1 },
+          { x: x2, y: y2 },
+          { x: x1, y: y2 },
+        ];
+      }
+      const xs = pts.map(p => p.x);
+      const ys = pts.map(p => p.y);
+      return {
+        id: z.id || ('z_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+        label: String(z.label || (t('rest_zone_prefix') + '1')).slice(0, 32),
+        source_id: String(z.source_id || '').trim(),
+        x1: Math.min(...xs),
+        y1: Math.min(...ys),
+        x2: Math.max(...xs),
+        y2: Math.max(...ys),
+        points: pts,
+      };
+    }
+
+    function zoneMatchesCurrentCamera(z) {
+      const sid = String(z.source_id || '').trim();
+      if (!sid || !selectedSourceId) return true;
+      return sid === selectedSourceId;
+    }
+
+    function visibleZones() {
+      return zones.filter(zoneMatchesCurrentCamera);
+    }
+
+    function pointInPolygon(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y;
+        const xj = pts[j].x, yj = pts[j].y;
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-9) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function drawCanvas() {
+      const canvas = document.getElementById('snapCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (snapImg) {
+        ctx.drawImage(snapImg, 0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = '#1E1B18';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#B8AEA4';
+        ctx.font = '15px sans-serif';
+        ctx.fillText(t('no_snap'), 24, 48);
+      }
+      const handleR = Math.max(7, Math.min(12, canvas.width * 0.014));
+      for (const z of visibleZones()) {
+        const isSel = z.id === selectedZoneId;
+        const pts = z.points.map(p => ({ x: p.x * canvas.width, y: p.y * canvas.height }));
+        if (pts.length < 3) continue;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = isSel ? 'rgba(224, 122, 63, 0.30)' : 'rgba(224, 122, 63, 0.20)';
+        ctx.fill();
+        ctx.lineWidth = isSel ? 3.5 : 2.5;
+        ctx.strokeStyle = isSel ? '#FACC15' : '#E07A3F';
+        ctx.stroke();
+
+        // Label badge anchored near top-left of zone bounding box
+        const lx = z.x1 * canvas.width;
+        const ly = Math.max(22, z.y1 * canvas.height);
+        ctx.font = 'bold 12px sans-serif';
+        const badgeW = Math.min(180, Math.max(64, ctx.measureText(z.label).width + 14));
+        ctx.fillStyle = isSel ? '#B3531F' : '#E07A3F';
+        ctx.fillRect(lx, ly - 22, badgeW, 22);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(z.label, lx + 7, ly - 6);
+
+        // Draggable corner handles for perspective quad adjustment
+        for (const p of pts) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isSel ? handleR + 1.5 : handleR, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? '#FACC15' : '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#B3531F';
+          ctx.stroke();
+        }
+      }
+      if (dragStart && dragCurrent) {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#FACC15';
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(
+          Math.min(dragStart.x, dragCurrent.x),
+          Math.min(dragStart.y, dragCurrent.y),
+          Math.abs(dragCurrent.x - dragStart.x),
+          Math.abs(dragCurrent.y - dragStart.y)
+        );
+        ctx.setLineDash([]);
+      }
+    }
+
+    function selectZone(id) {
+      selectedZoneId = id;
+      renderZones();
+      drawCanvas();
+    }
+
+    function renameZone(id, ev) {
+      if (ev) ev.stopPropagation();
+      const z = zones.find(item => item.id === id);
+      if (!z) return;
+      const next = window.prompt(t('zone_rename_prompt'), z.label);
+      if (next === null) return;
+      const cleaned = next.trim().slice(0, 32);
+      if (!cleaned) return;
+      z.label = cleaned;
+      selectedZoneId = z.id;
+      renderZones();
+      drawCanvas();
+    }
+
+    function removeZone(id, ev) {
+      if (ev) ev.stopPropagation();
+      zones = zones.filter(item => item.id !== id);
+      if (selectedZoneId === id) selectedZoneId = '';
+      renderZones();
+      drawCanvas();
+    }
+
+    function renderZones() {
+      const vis = visibleZones();
+      const el = document.getElementById('zonesList');
+      if (!el) return;
+      if (!vis.length) {
+        el.innerHTML = `<span class="card-sub">${escapeHtml(t('zone_empty_hint'))}</span>`;
+        return;
+      }
+      el.innerHTML = vis.map(z => {
+        const cls = z.id === selectedZoneId ? 'zone-chip active' : 'zone-chip';
+        const safeId = escapeHtml(z.id);
+        return `
+          <span class="${cls}" onclick="selectZone('${safeId}')">
+            🛋️ ${escapeHtml(z.label)}
+            <button onclick="renameZone('${safeId}', event)" title="Rename" aria-label="Rename">✏️</button>
+            <button onclick="removeZone('${safeId}', event)" title="Remove" aria-label="Remove">×</button>
+          </span>
+        `;
+      }).join('');
+    }
+    function clearZones() {
+      zones = zones.filter(z => !zoneMatchesCurrentCamera(z));
+      selectedZoneId = '';
+      renderZones();
+      drawCanvas();
+    }
+    function saveZones() { saveConfig(); }
+
+    const cv = document.getElementById('snapCanvas');
+    const pt = e => {
+      const r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
+    };
+    function findCornerHit(p) {
+      const hitRadius = Math.max(16, cv.width * 0.028);
+      const vis = visibleZones();
+      // Prioritize selected zone first, then topmost zone
+      const ordered = [...vis].sort((a, b) => (b.id === selectedZoneId ? 1 : 0) - (a.id === selectedZoneId ? 1 : 0));
+      for (const z of ordered) {
+        for (let i = 0; i < z.points.length; i++) {
+          const cx = z.points[i].x * cv.width;
+          const cy = z.points[i].y * cv.height;
+          if (Math.hypot(p.x - cx, p.y - cy) <= hitRadius) {
+            return { zone: z, cornerIdx: i };
+          }
+        }
+      }
+      return null;
+    }
+    function findBodyHit(p) {
+      const nx = p.x / cv.width;
+      const ny = p.y / cv.height;
+      const vis = visibleZones();
+      for (let i = vis.length - 1; i >= 0; i--) {
+        if (pointInPolygon(nx, ny, vis[i].points)) return vis[i];
+      }
+      return null;
+    }
+    function syncZoneBounds(z) {
+      const xs = z.points.map(p => p.x);
+      const ys = z.points.map(p => p.y);
+      z.x1 = Math.min(...xs);
+      z.y1 = Math.min(...ys);
+      z.x2 = Math.max(...xs);
+      z.y2 = Math.max(...ys);
+    }
+
+    cv.addEventListener('pointerdown', e => {
+      if (cv.setPointerCapture) {
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const p = pt(e);
+      const corner = findCornerHit(p);
+      if (corner) {
+        selectedZoneId = corner.zone.id;
+        dragState = { mode: 'corner', zone: corner.zone, cornerIdx: corner.cornerIdx };
+        renderZones();
+        drawCanvas();
+        return;
+      }
+      const bodyZone = findBodyHit(p);
+      if (bodyZone) {
+        selectedZoneId = bodyZone.id;
+        dragState = {
+          mode: 'move',
+          zone: bodyZone,
+          startNx: p.x / cv.width,
+          startNy: p.y / cv.height,
+          origPoints: bodyZone.points.map(q => ({ x: q.x, y: q.y })),
+        };
+        renderZones();
+        drawCanvas();
+        return;
+      }
+      dragState = { mode: 'create' };
+      dragStart = p;
+      dragCurrent = p;
+    });
+
+    cv.addEventListener('pointermove', e => {
+      const p = pt(e);
+      if (!dragState) {
+        const hitC = findCornerHit(p);
+        const hitB = !hitC && findBodyHit(p);
+        cv.style.cursor = hitC ? 'grab' : (hitB ? 'move' : 'crosshair');
+        return;
+      }
+      if (dragState.mode === 'corner') {
+        const z = dragState.zone;
+        z.points[dragState.cornerIdx] = { x: clamp01(p.x / cv.width), y: clamp01(p.y / cv.height) };
+        if (!z.source_id && selectedSourceId) z.source_id = selectedSourceId;
+        syncZoneBounds(z);
+        drawCanvas();
+      } else if (dragState.mode === 'move') {
+        const z = dragState.zone;
+        let dx = (p.x / cv.width) - dragState.startNx;
+        let dy = (p.y / cv.height) - dragState.startNy;
+        const origXs = dragState.origPoints.map(q => q.x);
+        const origYs = dragState.origPoints.map(q => q.y);
+        dx = Math.max(-Math.min(...origXs), Math.min(1 - Math.max(...origXs), dx));
+        dy = Math.max(-Math.min(...origYs), Math.min(1 - Math.max(...origYs), dy));
+        z.points = dragState.origPoints.map(q => ({ x: clamp01(q.x + dx), y: clamp01(q.y + dy) }));
+        if (!z.source_id && selectedSourceId) z.source_id = selectedSourceId;
+        syncZoneBounds(z);
+        drawCanvas();
+      } else if (dragState.mode === 'create' && dragStart) {
+        dragCurrent = p;
+        drawCanvas();
+      }
+    });
+
+    function finishCanvasDrag() {
+      if (!dragState) return;
+      if (dragState.mode === 'create' && dragStart && dragCurrent) {
+        const x1 = clamp01(Math.min(dragStart.x, dragCurrent.x) / cv.width);
+        const y1 = clamp01(Math.min(dragStart.y, dragCurrent.y) / cv.height);
+        const x2 = clamp01(Math.max(dragStart.x, dragCurrent.x) / cv.width);
+        const y2 = clamp01(Math.max(dragStart.y, dragCurrent.y) / cv.height);
+        if ((x2 - x1) > 0.04 && (y2 - y1) > 0.04 && visibleZones().length < 6 && zones.length < 18) {
+          const created = normalizeZone({
+            id: 'z_' + Date.now(),
+            label: t('rest_zone_prefix') + (visibleZones().length + 1),
+            source_id: selectedSourceId || '',
+            x1, y1, x2, y2,
+          });
+          zones.push(created);
+          selectedZoneId = created.id;
+          renderZones();
+        }
+      }
+      dragState = null;
+      dragStart = null;
+      dragCurrent = null;
+      drawCanvas();
+    }
+    cv.addEventListener('pointerup', finishCanvasDrag);
+    cv.addEventListener('pointercancel', finishCanvasDrag);
+
+    /* ---------- YAML Pose-Rules Editor (Cloud AI prompt is server-managed and never exposed) ---------- */
+    async function loadRules() {
+      const res = await api('/api/rules');
+      if (!res.ok) return;
+      document.getElementById('rulesEditor').value = await res.text();
+    }
+    async function saveRules() {
+      const raw = document.getElementById('rulesEditor').value;
+      const res = await api('/api/rules', {
+        method: 'PUT',
+        headers: { 'X-OpenMipo-Request': '1', 'Content-Type': 'text/yaml; charset=utf-8' },
+        body: raw,
+      });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Saved rules', !!data.ok);
+    }
+    async function resetRules() {
+      const res = await api('/api/rules/reset', { method: 'POST', headers: CSRF });
+      const data = await res.json().catch(() => ({}));
+      showToast(data.message || 'Reset rules', !!data.ok);
+      loadRules();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    (async () => {
+      await Promise.all([loadLocalePack('en'), loadLocalePack(uiLang)]);
+      applyI18n();
+
+      const hash = window.location.hash || '';
+      const qrMatch = hash.match(/^#qr=([a-zA-Z0-9_-]{12,64})$/);
+      if (qrMatch) {
+        const qrToken = qrMatch[1];
+        try {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (_) {}
+        const qrRes = await fetch('/api/login/qr', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: CSRF,
+          body: JSON.stringify({ qr_token: qrToken }),
+        });
+        if (qrRes.ok) {
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('appView').classList.remove('hidden');
+          showToast(t('toast_qr_ok'), true);
+          await refreshAll();
+          return;
+        } else {
+          showToast(t('toast_qr_expired'), false);
+        }
+      }
+
+      const res = await fetch('/api/status', { credentials: 'same-origin' });
+      if (res.ok) {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('appView').classList.remove('hidden');
+        refreshAll();
+      }
+    })();
+  </script>
+</body>
+</html>

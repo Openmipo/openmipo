@@ -1,0 +1,719 @@
+openapi: 3.1.0
+info:
+  title: OpenMipo Cloud Gateway API (Milestone 1.6 — Cloud Free & Cloud Plus)
+  version: 1.6.0
+  summary: Publicly auditable contract for Mipo Home Cloud Free (email alerts & outage watchdog) and Cloud Plus (paid subscription, verified phone interactive voice calls & broken-phone backup).
+  description: |
+    Defines the exact data boundary between the `Mipo Home` spare-phone hub (`openmipo`) and the thin
+    AWS SAM gateway (`openmipo-saas`).
+
+    ### Clean Two-Mode Rule & Hard Privacy Guarantees (Milestone 1.6)
+    - **Pure Local vs. Cloud All-in-One**: Pure Local users send zero bytes to this gateway. Cloud users
+      choose either **`cloud_free`** (email activation) or **`cloud_plus`** (paid subscription + verified phone).
+    - **Prompt Locked on Gateway**: Clients upload only the stitched 3-frame JPEG (`<= 5 MB`) and structured
+      room/cue metadata; the Vision AI system prompt is strictly locked on AWS to prevent prompt-injection abuse.
+    - **Zero Cloud Photo Persistence**: Stitched 3-frame JPEGs are verified in volatile Lambda memory,
+      attached inline to Amazon SES email (`send_raw_email`), and discarded immediately.
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: https://api.mipohome.com
+    description: OpenMipo Production Cloud Gateway (Milestone 1.6)
+
+components:
+  securitySchemes:
+    DeviceBearerAuth:
+      type: http
+      scheme: bearer
+      description: Household-scoped device token issued after double-opt-in email verification.
+
+  schemas:
+    CloudErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum:
+            - INVALID_REQUEST
+            - EMAIL_VERIFICATION_PENDING
+            - UNAUTHORIZED_DEVICE
+            - UPGRADE_REQUIRED
+            - INVALID_PHONE_ALLOWLIST
+            - OTP_RATE_LIMITED
+            - INVALID_OTP
+            - MONTHLY_QUOTA_EXCEEDED
+            - GLOBAL_BETA_PAUSED
+            - UPSTREAM_AI_UNAVAILABLE
+            - PAYLOAD_TOO_LARGE
+        message:
+          type: string
+        quota_reset_at:
+          type: [string, "null"]
+          format: date-time
+
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - timezone
+        - app_version
+        - accepted_non_medical_beta_terms
+        - accepted_transient_image_policy
+      properties:
+        email:
+          type: string
+          format: email
+        backup_email:
+          type: [string, "null"]
+          format: email
+        household_label:
+          type: [string, "null"]
+          maxLength: 64
+        timezone:
+          type: string
+          example: America/Toronto
+        language:
+          type: string
+          enum: [en, zh, zh-tw, ja, ko, es, pt, fr, ar]
+          default: en
+          description: User's resolved household/alert language (follows device system language or explicit user choice).
+        app_version:
+          type: string
+        accepted_non_medical_beta_terms:
+          type: boolean
+          const: true
+        accepted_transient_image_policy:
+          type: boolean
+          const: true
+
+    RegisterResponse:
+      type: object
+      required: [status, device_id, message]
+      properties:
+        status:
+          type: string
+          enum: [VERIFICATION_EMAIL_SENT, ACTIVE]
+        device_id:
+          type: string
+        device_token:
+          type: [string, "null"]
+          description: Returned once on initial registration; becomes active immediately after email verification link is confirmed.
+        tier:
+          type: string
+          enum: [cloud_free, cloud_plus, day1_free, byok_fallback, loyalty_voice, paid_cloud]
+        monthly_ai_quota:
+          type: [integer, "null"]
+        message:
+          type: string
+
+    PhoneOtpRequest:
+      type: object
+      required: [phone]
+      properties:
+        phone:
+          type: string
+          description: E.164 standard-rate US/Canada +1 phone number only.
+        role:
+          type: string
+          enum: [primary, backup]
+          default: primary
+
+    PhoneOtpVerifyRequest:
+      type: object
+      required: [phone, code]
+      properties:
+        phone:
+          type: string
+        code:
+          type: string
+          minLength: 6
+          maxLength: 6
+        role:
+          type: string
+          enum: [primary, backup]
+          default: primary
+
+    CloudAlertRequest:
+      type: object
+      required:
+        - event_id
+        - timestamp
+        - trigger_source
+        - room
+        - skip_ai_verification
+      properties:
+        event_id:
+          type: string
+          maxLength: 64
+        timestamp:
+          type: string
+          format: date-time
+        trigger_source:
+          type: string
+          enum:
+            - VISION_DWELL
+            - MANUAL_SOS
+            - FALL_RADAR
+            - BED_EXIT_TIMEOUT
+            - MORNING_INACTIVITY
+            - NIGHT_WANDERING
+            - DAYTIME_INACTIVITY
+        room:
+          type: string
+          maxLength: 32
+        cues:
+          type: array
+          items:
+            type: string
+        language:
+          type: [string, "null"]
+          enum: [en, zh, zh-tw, ja, ko, es, pt, fr, ar, null]
+          description: Optional per-request resolved user language (system default or user override); gateway uses this for Cloud AI response language and syncs `device.language`. Backward-compatible when omitted.
+        skip_ai_verification:
+          type: boolean
+        send_email:
+          type: boolean
+          default: true
+          description: Set false when phone only needs Cloud Vision AI verification (Slot A) and sends its own primary alert (Slot B).
+        is_byok_fallback:
+          type: boolean
+          default: false
+          description: True when phone fell back to Mipo safety-net cover after a custom AI or voice key failed/expired.
+        byok_fallback_slot:
+          type: [string, "null"]
+          enum: [ai, voice, null]
+        prolonged_down_override:
+          type: [object, "null"]
+          properties:
+            down_duration_seconds:
+              type: integer
+              minimum: 60
+            prior_ai_confidence:
+              type: [number, "null"]
+            prior_ai_reason:
+              type: [string, "null"]
+        collage_jpeg_base64:
+          type: [string, "null"]
+          description: Base64-encoded 3-frame stitched JPEG (<= 5 MB). Verified in-memory and discarded immediately.
+
+    CloudAlertResponse:
+      type: object
+      required:
+        - event_id
+        - ai_verdict
+        - email_dispatched
+        - voice_escalation_scheduled
+        - quota_remaining
+      properties:
+        event_id:
+          type: string
+        ai_verdict:
+          type: string
+          enum:
+            - CONFIRMED_SUSPECTED_FALL
+            - FILTERED_FALSE_POSITIVE
+            - UNAVAILABLE_FAIL_OPEN
+            - SKIPPED
+        ai_confidence:
+          type: [number, "null"]
+        ai_reason:
+          type: [string, "null"]
+        email_dispatched:
+          type: boolean
+        voice_escalation_scheduled:
+          type: boolean
+          description: The call was scheduled (not proof of delivery); the carrier outcome is persisted by POST /v1/voice/status.
+        ack_url:
+          type: [string, "null"]
+        byok_fallback_reminder_included:
+          type: boolean
+          default: false
+        quota_remaining:
+          type: integer
+          minimum: 0
+        voice_quota_remaining:
+          type: integer
+          minimum: 0
+        tier:
+          type: string
+          enum: [cloud_free, cloud_plus, day1_free, byok_fallback, loyalty_voice, paid_cloud]
+        quota_reset_at:
+          type: [string, "null"]
+          format: date-time
+
+    CloudHeartbeatRequest:
+      type: object
+      required:
+        - timestamp
+        - app_version
+        - uptime_seconds
+        - pipeline_health_state
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        app_version:
+          type: string
+        uptime_seconds:
+          type: integer
+          minimum: 0
+        pipeline_health_state:
+          type: string
+          enum:
+            - OK
+            - CAMERA_STALLED
+            - THERMAL_PAUSED
+            - BOOT_RECOVERY_PENDING
+        local_date:
+          type: [string, "null"]
+          format: date
+        healthy_minutes_today:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 1440
+        language:
+          type: [string, "null"]
+          enum: [en, zh, zh-tw, ja, ko, es, pt, fr, ar, null]
+          description: Optional resolved user language synced on heartbeat so Cloud AI replies follow runtime language changes without re-registering. Backward-compatible when omitted.
+        timezone:
+          type: [string, "null"]
+          description: Optional IANA timezone identifier (e.g. America/Halifax) synced on heartbeat so offline/camera-stalled emails show localized check-in times. Backward-compatible when omitted.
+        daily_numeric_summary:
+          type: [object, "null"]
+          additionalProperties: false
+          required:
+            - date
+            - total_active_minutes
+            - total_visitor_minutes
+            - night_activity_minutes
+            - pipeline_healthy_ratio
+          properties:
+            date:
+              type: string
+              format: date
+            first_active_time:
+              type: [string, "null"]
+            last_active_time:
+              type: [string, "null"]
+            total_active_minutes:
+              type: integer
+              minimum: 0
+              maximum: 1440
+            total_visitor_minutes:
+              type: integer
+              minimum: 0
+              maximum: 1440
+            night_activity_minutes:
+              type: integer
+              minimum: 0
+              maximum: 720
+            pipeline_healthy_ratio:
+              type: number
+              minimum: 0.0
+              maximum: 1.0
+            screened_candidates:
+              type: integer
+              minimum: 0
+            ai_filtered_false_positives:
+              type: integer
+              minimum: 0
+
+    CloudHeartbeatResponse:
+      type: object
+      required:
+        - ack
+        - tier
+        - active_days
+        - loyalty_voice_unlocked
+        - quota_remaining
+        - voice_quota_remaining
+        - weekly_digest_subscribed
+      properties:
+        ack:
+          type: boolean
+        tier:
+          type: string
+          enum: [cloud_free, cloud_plus, day1_free, byok_fallback, loyalty_voice, paid_cloud]
+        active_days:
+          type: integer
+          minimum: 0
+        loyalty_target_days:
+          type: integer
+          default: 30
+        loyalty_voice_unlocked:
+          type: boolean
+        email_verified:
+          type: boolean
+        phone_verified:
+          type: boolean
+        quota_remaining:
+          type: integer
+          minimum: 0
+        voice_quota_remaining:
+          type: integer
+          minimum: 0
+        weekly_digest_subscribed:
+          type: boolean
+
+    AnonymousTelemetryRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - anon_id
+        - date
+        - app_version
+        - soc_model
+        - video_source_type
+        - avg_inference_ms
+        - thermal_pause_count
+        - screened_candidates
+        - ai_filtered_false_positives
+      properties:
+        anon_id:
+          type: string
+          minLength: 8
+          maxLength: 64
+        date:
+          type: string
+          format: date
+        app_version:
+          type: string
+          maxLength: 32
+        model_id:
+          type: string
+          maxLength: 32
+        soc_model:
+          type: string
+          maxLength: 64
+        android_sdk:
+          type: integer
+        video_source_type:
+          type: string
+          enum: [BUILT_IN_CAMERA, RTSP, HYBRID]
+        avg_inference_ms:
+          type: integer
+          minimum: 0
+        thermal_pause_count:
+          type: integer
+          minimum: 0
+        screened_candidates:
+          type: integer
+          minimum: 0
+        ai_filtered_false_positives:
+          type: integer
+          minimum: 0
+        pipeline_healthy_ratio:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+
+paths:
+  /v1/beta/register:
+    post:
+      summary: Initiate double-opt-in email verification for Easy Cloud Mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: Verification email sent and scoped device token provisioned (pending email verification)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterResponse"
+        "400":
+          description: Missing consent or invalid email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+
+  /v1/beta/verify-email:
+    get:
+      summary: Confirm email ownership and activate household device token
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Email verified and protection activated
+
+  /v1/beta/phone/request-otp:
+    post:
+      summary: Validate +1 US/Canada standard-rate allowlist and send one-time voice verification code
+      security:
+        - DeviceBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhoneOtpRequest"
+      responses:
+        "200":
+          description: OTP sent
+        "400":
+          description: Phone rejected by standard-rate +1 allowlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+
+  /v1/beta/phone/verify-otp:
+    post:
+      summary: Confirm two-way phone ownership before any automated voice call can be placed
+      security:
+        - DeviceBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhoneOtpVerifyRequest"
+      responses:
+        "200":
+          description: Phone verified
+
+  /v1/beta/alert:
+    post:
+      summary: Run capped zero-retention Vision AI check, send inline-collage SES email, and schedule voice escalation if unlocked
+      security:
+        - DeviceBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloudAlertRequest"
+      responses:
+        "200":
+          description: Alert evaluated and/or delivered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudAlertResponse"
+        "401":
+          description: Invalid or unverified device token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+        "429":
+          description: Per-household monthly quota reached or global budget circuit-breaker active
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+
+  /v1/beta/heartbeat:
+    post:
+      summary: Record health-gated liveness, count genuine active protection days, and unlock 30-day loyalty voice trial
+      security:
+        - DeviceBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloudHeartbeatRequest"
+      responses:
+        "200":
+          description: Heartbeat recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudHeartbeatResponse"
+
+  /ack/{event_id}:
+    get:
+      summary: Bot-safe read-only alert confirmation page (never mutates escalation state)
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Confirmation HTML page
+    post:
+      summary: Acknowledge or mark false positive, stop pending voice calls, and send Caregiver Claim Sync email to other alerted contacts
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Event acknowledged and claim sync sent
+
+  /unsubscribe:
+    get:
+      summary: Category-isolated one-click unsubscribe from weekly summaries (never disables emergency alerts)
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            default: weekly_digest
+      responses:
+        "200":
+          description: Unsubscribed from weekly summary emails only
+
+  /v1/billing/checkout:
+    post:
+      summary: Create a Stripe Checkout session URL to upgrade a verified device/email to Cloud Plus
+      security:
+        - DeviceBearerAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success_url:
+                  type: string
+                cancel_url:
+                  type: string
+      responses:
+        "200":
+          description: Checkout URL returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [checkout_url, tier]
+                properties:
+                  checkout_url:
+                    type: string
+                  tier:
+                    type: string
+
+  /v1/billing/stripe-webhook:
+    post:
+      summary: Verify Stripe-Signature HMAC and activate or downgrade Cloud Plus subscription tier
+      responses:
+        "200":
+          description: Webhook processed
+
+  /v1/voice/callback:
+    post:
+      summary: Handle Twilio interactive voice keypad (DTMF 1=Confirm, 2=False Positive, 9=Repeat)
+      responses:
+        "200":
+          description: TwiML voice response
+
+  /v1/voice/status:
+    post:
+      summary: Twilio StatusCallback — persist asynchronous voice-call delivery state (queued, initiated, ringing, in_progress, completed, busy, no_answer, failed, canceled)
+      description: HTTP 200 from call creation only means Twilio accepted the dial request. This capability-token-protected webhook records the actual carrier state on the event; delivery is never inferred from the create-call HTTP status.
+      parameters:
+        - name: event_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [1, 2]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                CallSid:
+                  type: string
+                CallStatus:
+                  type: string
+                  enum: [queued, initiated, ringing, in-progress, completed, busy, failed, no-answer, canceled]
+                ErrorCode:
+                  type: string
+      responses:
+        "200":
+          description: Status persisted, or a stale/out-of-order duplicate was ignored
+        "400":
+          description: Unsupported CallStatus or stage
+        "403":
+          description: Invalid callback token
+
+  /v1/backup:
+    put:
+      summary: Upload lightweight household config JSON and optional compressed local SQLite journal summary (Cloud Plus)
+      security:
+        - DeviceBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [config]
+              properties:
+                config:
+                  type: object
+                journal_gzip_base64:
+                  type: [string, "null"]
+                  description: Optional gzipped OpenActivitySchema / SQLite summary (<= 1 MB, zero media bytes).
+      responses:
+        "200":
+          description: Backup stored
+        "402":
+          description: Cloud Plus subscription required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+    get:
+      summary: Restore saved household config JSON and compressed journal summary onto a replacement phone (Cloud Plus)
+      security:
+        - DeviceBearerAuth: []
+      responses:
+        "200":
+          description: Backup payload returned
+
+  /v1/telemetry:
+    post:
+      summary: Opt-in zero-PII daily numeric telemetry (< 4 KB, client IP stripped at ingest)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnonymousTelemetryRequest"
+      responses:
+        "200":
+          description: Anonymous telemetry accepted
+        "413":
+          description: Payload exceeds 4 KB limit

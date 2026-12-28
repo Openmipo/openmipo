@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openmipo.com/schemas/open_activity_schema_v1.json",
+  "title": "OpenMipo OpenActivitySchema v1",
+  "description": "Hardware-agnostic local activity, rest, event, and passive sleep-trend export format shared across OpenMipo Android, future iOS, LAN Web Admin, and community Apache ECharts doctor-visit report packs. Auxiliary personal activity journal ONLY — NOT a medical device.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "exported_at",
+    "disclaimer",
+    "device_profile",
+    "hourly_activity",
+    "daily_summary",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of OpenActivitySchema."
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC or offset timestamp when the export was generated."
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 20,
+      "description": "Mandatory non-medical auxiliary home safety & personal activity journal disclaimer."
+    },
+    "device_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hub_platform",
+        "app_version",
+        "timezone",
+        "operating_mode",
+        "modalities"
+      ],
+      "properties": {
+        "hub_platform": {
+          "type": "string",
+          "enum": ["ANDROID", "IOS"]
+        },
+        "app_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA timezone identifier (e.g., America/Toronto)."
+        },
+        "operating_mode": {
+          "type": "string",
+          "enum": ["GUARD_SCREEN", "HEADLESS"]
+        },
+        "household_label": {
+          "type": ["string", "null"],
+          "maxLength": 64,
+          "description": "Optional user-chosen non-PII nickname (e.g., Mom Living Room)."
+        },
+        "modalities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "BUILT_IN_CAMERA",
+              "RTSP_CAMERA",
+              "MMWAVE_FALL_RADAR",
+              "MMWAVE_SLEEP_RADAR",
+              "MMWAVE_TRAJECTORY_RADAR",
+              "CONTACT_SENSOR"
+            ]
+          }
+        }
+      }
+    },
+    "hourly_activity": {
+      "type": "array",
+      "description": "Hourly aggregated activity metrics across camera and/or radar rooms.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hour_start",
+          "room",
+          "active_minutes",
+          "rest_zone_minutes",
+          "visitor_multi_person_minutes"
+        ],
+        "properties": {
+          "hour_start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the 1-hour bucket in local ISO-8601 time with offset."
+          },
+          "room": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "default": "living_room"
+          },
+          "active_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Minutes within the hour where person presence/motion was observed."
+          },
+          "rest_zone_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Minutes where posture fell inside a configured sofa/bed exclusion zone."
+          },
+          "visitor_multi_person_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "Minutes where 2 or more simultaneous persons were observed (social/caregiver visit proxy)."
+          },
+          "relative_speed_index": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "Normalized relative movement speed proxy for longitudinal baseline tracking (not calibrated m/s)."
+          },
+          "door_open_count": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "Optional contact-sensor open count (e.g., front door or fridge) in Phase 2."
+          },
+          "frames_evaluated": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "daily_summary": {
+      "type": "array",
+      "description": "Daily rolled-up rhythm, night activity, and watcher reliability metrics.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "total_active_minutes",
+          "total_visitor_minutes",
+          "night_activity_minutes",
+          "pipeline_healthy_ratio",
+          "screened_candidates",
+          "ai_filtered_false_positives"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Local calendar date (YYYY-MM-DD)."
+          },
+          "first_active_time": {
+            "type": ["string", "null"],
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Estimated morning first activity time (HH:MM) or null."
+          },
+          "last_active_time": {
+            "type": ["string", "null"],
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Estimated evening last activity time (HH:MM) or null."
+          },
+          "total_active_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "total_visitor_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "night_activity_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 720,
+            "description": "Active minutes observed during configured nighttime hours (e.g., 22:00-06:00)."
+          },
+          "night_bed_exits": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "Phase 2 bedside radar bed-exit count during nighttime hours."
+          },
+          "max_night_unreturned_minutes": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "description": "Longest single nighttime out-of-bed duration in minutes."
+          },
+          "pipeline_healthy_ratio": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "description": "Fraction of the day where PipelineHealthGate confirmed active inference and safe thermal state."
+          },
+          "screened_candidates": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Local horizontal-dwell or sensor candidate detections before AI/countdown filtering."
+          },
+          "ai_filtered_false_positives": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Candidates silently or post-countdown dismissed by Vision AI."
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "Notable safety incidents, tests, cancellations, and starred doctor-visit markers.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "timestamp",
+          "trigger_source",
+          "room",
+          "verification_order",
+          "ai_verdict",
+          "resolution",
+          "is_starred_for_doctor"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "trigger_source": {
+            "type": "string",
+            "enum": [
+              "VISION_DWELL",
+              "MANUAL_SOS",
+              "FALL_RADAR",
+              "BED_EXIT_TIMEOUT",
+              "MORNING_INACTIVITY",
+              "NIGHT_WANDERING",
+              "DAYTIME_INACTIVITY"
+            ]
+          },
+          "room": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "verification_order": {
+            "type": "string",
+            "enum": ["AI_FIRST", "COUNTDOWN_FIRST", "BYPASSED"]
+          },
+          "ai_verdict": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED_SUSPECTED_FALL",
+              "FILTERED_FALSE_POSITIVE",
+              "UNAVAILABLE_FAIL_OPEN",
+              "SKIPPED"
+            ]
+          },
+          "ai_confidence": {
+            "type": ["number", "null"],
+            "minimum": 0.0,
+            "maximum": 1.0
+          },
+          "ai_reason": {
+            "type": ["string", "null"],
+            "maxLength": 280
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "SILENT_FILTERED",
+              "CANCELLED_BY_TAP",
+              "CANCELLED_BY_UPRIGHT_RECOVERY",
+              "SUPPRESSED_CROSS_ROOM",
+              "STAGE1_ACKNOWLEDGED",
+              "STAGE2_ACKNOWLEDGED",
+              "CLOUD_EMAIL_SENT",
+              "EXPIRED_UNACKNOWLEDGED"
+            ]
+          },
+          "acknowledged_latency_seconds": {
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "is_starred_for_doctor": {
+            "type": "boolean",
+            "description": "True when family starred this event/clip for discussion during a clinical follow-up."
+          },
+          "note": {
+            "type": ["string", "null"],
+            "maxLength": 500
+          },
+          "local_clip_ref": {
+            "type": ["string", "null"],
+            "description": "Optional local-only clip filename reference on the hub (no media bytes embedded)."
+          }
+        }
+      }
+    },
+    "vitals_daily_trend": {
+      "type": "array",
+      "description": "Optional Phase 2 motion-filtered resting sleep trend summaries from consumer 60GHz radar (non-diagnostic personal baseline ONLY).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "valid_still_sleep_minutes",
+          "signal_quality_ratio"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "valid_still_sleep_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "resting_respiration_rpm_p50": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 60
+          },
+          "resting_respiration_rpm_iqr": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 30
+          },
+          "resting_heart_rate_bpm_p50": {
+            "type": ["number", "null"],
+            "minimum": 0,
+            "maximum": 220
+          },
+          "signal_quality_ratio": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          }
+        }
+      }
+    }
+  }
+}

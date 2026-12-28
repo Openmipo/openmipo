@@ -1,0 +1,38 @@
+# Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/dist/
+android/local.properties
+android/.idea/
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Future iOS / Xcode
+ios/DerivedData/
+ios/.build/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+*~
+
+# Local secrets & env files
+.env
+.env.*
+.envrc
+*.local.json

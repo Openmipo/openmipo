@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="recorded_tests" path="recorded_tests/" />
+    <cache-path name="self_tests" path="self_tests/" />
+    <files-path name="exports" path="exports/" />
+</paths>

@@ -1,0 +1,61 @@
+# Mipo Home cross-platform declarative rules, model spec, safety override, and alert copy config.
+# Single source of truth shared by Android, future iOS, and Cloud SaaS.
+# Editable at runtime via LAN Web Admin (PUT /api/rules) -> filesDir/config/mipo_rules.yaml.
+schema_version: 1
+
+model:
+  id: yolo26n-pose
+  filename: yolo26n-pose.onnx
+  url: "https://huggingface.co/onnx-community/yolo26n-pose-ONNX/resolve/main/onnx/model.onnx"
+  input_size: 640
+  person_class_id: 0
+  conf_threshold: 0.25
+  iou_threshold: 0.45
+  keypoint_conf_threshold: 0.35
+
+detection:
+  aspect_ratio_threshold: 1.10
+  dwell_seconds: 10.0
+  dwell_grace_seconds: 1.0
+  cooldown_seconds: 30.0
+  height_drop_ratio: 0.68
+  min_center_drop_fraction: 0.06
+  min_slump_aspect_ratio: 0.72
+  upright_min_height_over_width: 1.35
+  baseline_ema_alpha: 0.20
+
+pose:
+  enabled: true
+  torso_fall_angle_deg: 52.0
+  upright_max_torso_tilt_deg: 32.0
+  close_up_upper_body_suppress: true
+  edge_partial_body_suppress: true
+  edge_margin_ratio: 0.05
+  edge_partial_min_keypoints: 5
+  bottom_shallow_max_height_ratio: 0.22
+  wall_slump_min_torso_tilt_deg: 35.0
+  wall_slump_hip_ankle_span_ratio: 0.25
+  wall_slump_height_drop_ratio: 0.55
+  seated_chair_min_torso_vertical_ratio: 0.45
+  axial_fall_torso_span_ratio: 0.28
+
+safety:
+  prolonged_down_override_enabled: true
+  prolonged_down_override_seconds: 150.0
+  override_skip_weak_cue_ai_conf: 0.85
+  ai_max_tokens: 3072
+  recovery_required_consecutive_frames: 4
+  recovery_min_span_seconds: 3.0
+  recovery_min_upright_height_over_width: 1.25
+
+alerts:
+  fall_confirmed_title: "Mipo Home Alert — {room}"
+  fall_confirmed_body: "Home: {home} · Room: {room}\nCloud AI Review: Suspected Fall ({ai_confidence}): \"{ai_reason}\"\nCues: {cues}. Please check the 3 attached snapshots.\nAuxiliary alert — not a medical device."
+  fall_prolonged_override_title: "Mipo Home Safety Check — {room}"
+  fall_prolonged_override_body: "Home: {home} · Room: {room}\nCloud AI Review: Initially Dismissed ({ai_confidence}: \"{ai_reason}\") — Safety Override.\nHowever, Mipo saw the person remain down outside the sofa/bed zone for over {down_duration_minutes} min without getting back up. Because Cloud AI can occasionally misread a real fall, Mipo sent these 3 fresh snapshots out of caution so you can check with your own eyes.\nAuxiliary alert — not a medical device."
+  fall_fail_open_title: "Mipo Home Safety Alert — {room}"
+  fall_fail_open_body: "Home: {home} · Room: {room}\nMipo could not reach Cloud AI in time ({ai_reason}), so Mipo sent these 3 snapshots immediately to stay safe. Cues: {cues}.\nAuxiliary alert — not a medical device."
+  fall_direct_title: "Mipo Home Alert — {room}"
+  fall_direct_body: "Home: {home} · Room: {room}\nMipo spotted a possible fall (Cloud AI review not configured). Cues: {cues}. Please check the 3 attached snapshots.\nAuxiliary alert — not a medical device."
+  manual_sos_title: "Mipo Home SOS — {room}"
+  manual_sos_body: "Home: {home} · Room: {room}\nManual SOS button was pressed on Mipo Home. Please check in right away.\nAuxiliary alert — not a medical device."

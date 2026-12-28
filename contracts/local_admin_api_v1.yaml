@@ -1,0 +1,746 @@
+openapi: 3.1.0
+info:
+  title: OpenMipo Local LAN Web Admin API
+  version: 1.0.0
+  summary: Platform-agnostic local REST contract served on port :8080 by the OpenMipo Android (and future iOS) Safety Hub.
+  description: |
+    Single-source-of-truth HTTP/JSON contract between the static `web-admin/` frontend and the embedded HTTP server inside the OpenMipo hub.
+
+    ### Mandatory LAN Security Rules
+    1. **DNS Rebinding Defense**: Server MUST reject requests whose `Host` header does not match the device's active private LAN IP or advertised `.local` mDNS hostname.
+    2. **PIN Brute-Force Lockout**: `POST /api/login` enforces exponential backoff / temporary lockout (e.g., 5 failed attempts -> 300s lock returning `429 Too Many Requests` + `Retry-After` header).
+    3. **Session & CSRF Defense**: Authenticated sessions use an `HttpOnly; SameSite=Strict` cookie (`openmipo_session`), AND every state-mutating request (`POST`, `PUT`, `DELETE`) MUST include header `X-OpenMipo-Request: 1` (plus matching `Origin` when present).
+    4. **Write-Only Secrets**: `GET /api/config` NEVER echoes stored API keys, Pushover tokens, Healthchecks UUIDs, or RTSP passwords; it returns boolean `has_*` flags and `UrlMasker`-sanitized strings only.
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: http://{lanHost}:8080
+    description: Local home LAN embedded HTTP server
+    variables:
+      lanHost:
+        default: openmipo.local
+
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: openmipo_session
+      description: Random opaque session token issued by POST /api/login (HttpOnly; SameSite=Strict).
+    CsrfHeader:
+      type: apiKey
+      in: header
+      name: X-OpenMipo-Request
+      description: Must be set to "1" on all state-changing POST/PUT/DELETE calls to block cross-site form CSRF.
+
+  parameters:
+    EventIdParam:
+      name: eventId
+      in: path
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        retry_after_seconds:
+          type: [integer, "null"]
+
+    ExclusionZone:
+      type: object
+      description: Normalized rectangle [0.0..1.0] marking a sofa, recliner, or bed where horizontal rest should not trigger fall alarms.
+      required: [id, label, x1, y1, x2, y2]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+          maxLength: 32
+        x1:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        y1:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        x2:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+        y2:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+
+    HubStatusResponse:
+      type: object
+      required:
+        - app_version
+        - operating_mode
+        - backend_mode
+        - video_source
+        - watcher_running
+        - uptime_seconds
+        - effective_fps
+        - pipeline_health
+        - battery
+      properties:
+        app_version:
+          type: string
+        operating_mode:
+          type: string
+          enum: [GUARD_SCREEN, HEADLESS]
+        backend_mode:
+          type: string
+          enum: [LOCAL_TEST_ONLY, SELF_MANAGED, FREE_BETA_CLOUD]
+        video_source:
+          type: string
+          enum: [BUILT_IN_CAMERA, RTSP]
+        video_status:
+          type: string
+        model_status:
+          type: string
+        watcher_running:
+          type: boolean
+        uptime_seconds:
+          type: integer
+          minimum: 0
+        effective_fps:
+          type: number
+        frames_processed:
+          type: integer
+        frames_skipped_by_diff:
+          type: integer
+        current_dwell_seconds:
+          type: number
+        pipeline_health:
+          type: object
+          required: [is_healthy, state, last_frame_age_seconds]
+          properties:
+            is_healthy:
+              type: boolean
+            state:
+              type: string
+              enum: [OK, CAMERA_STALLED, THERMAL_PAUSED, STOPPED]
+            last_frame_age_seconds:
+              type: [number, "null"]
+        battery:
+          type: object
+          required: [percent, is_charging, temp_celsius, thermal_state]
+          properties:
+            percent:
+              type: integer
+            is_charging:
+              type: boolean
+            temp_celsius:
+              type: number
+            thermal_state:
+              type: string
+              enum: [NORMAL, THROTTLED, PAUSED]
+        permissions:
+          type: object
+          properties:
+            camera_granted:
+              type: boolean
+            notifications_granted:
+              type: boolean
+            full_screen_intent_granted:
+              type: boolean
+            battery_optimization_ignored:
+              type: boolean
+        last_heartbeat_at:
+          type: [string, "null"]
+        last_heartbeat_ok:
+          type: [boolean, "null"]
+        lan_sensors:
+          type: array
+          description: Connected Phase 2 ESPHome LAN sensors (empty array in Phase 1).
+          items:
+            type: object
+            required: [id, role, name, online]
+            properties:
+              id:
+                type: string
+              role:
+                type: string
+                enum: [FALL_RADAR, SLEEP_RADAR, TRAJECTORY_RADAR, CONTACT_SENSOR]
+              name:
+                type: string
+              online:
+                type: boolean
+              last_seen_seconds_ago:
+                type: [number, "null"]
+
+    ScreeningThresholds:
+      type: object
+      required:
+        - conf_threshold
+        - aspect_ratio_threshold
+        - dwell_seconds
+        - cooldown_seconds
+        - grace_countdown_seconds
+        - sample_fps
+      properties:
+        conf_threshold:
+          type: number
+          minimum: 0.1
+          maximum: 0.95
+        aspect_ratio_threshold:
+          type: number
+          minimum: 0.8
+          maximum: 2.5
+        dwell_seconds:
+          type: number
+          minimum: 0.5
+          maximum: 30.0
+        cooldown_seconds:
+          type: number
+          minimum: 5.0
+          maximum: 300.0
+        grace_countdown_seconds:
+          type: integer
+          minimum: 10
+          maximum: 60
+        sample_fps:
+          type: number
+          minimum: 0.5
+          maximum: 10.0
+
+    HubConfigReadResponse:
+      type: object
+      required:
+        - operating_mode
+        - backend_mode
+        - verification_order
+        - video_source
+        - rtsp_url_masked
+        - has_rtsp_url
+        - night_dim_start
+        - night_dim_end
+        - tts_language
+        - auto_start_on_boot
+        - exclusion_zones
+        - screening
+        - self_managed
+        - easy_cloud
+      properties:
+        operating_mode:
+          type: string
+          enum: [GUARD_SCREEN, HEADLESS]
+        backend_mode:
+          type: string
+          enum: [LOCAL_TEST_ONLY, SELF_MANAGED, FREE_BETA_CLOUD]
+        verification_order:
+          type: string
+          enum: [AI_FIRST, COUNTDOWN_FIRST]
+        video_source:
+          type: string
+          enum: [BUILT_IN_CAMERA, RTSP]
+        rtsp_url_masked:
+          type: string
+        has_rtsp_url:
+          type: boolean
+        night_dim_start:
+          type: string
+          example: "22:00"
+        night_dim_end:
+          type: string
+          example: "06:30"
+        tts_language:
+          type: string
+          enum: [EN, ZH]
+        auto_start_on_boot:
+          type: boolean
+        exclusion_zones:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/ExclusionZone"
+        screening:
+          $ref: "#/components/schemas/ScreeningThresholds"
+        self_managed:
+          type: object
+          required:
+            - ai_base_url
+            - ai_model
+            - has_ai_api_key
+            - ai_fail_open
+            - has_pushover_app_token
+            - has_pushover_primary_key
+            - has_pushover_backup_key
+            - escalation_wait_seconds
+            - digest_schedule
+            - digest_hour
+            - has_healthchecks_url
+          properties:
+            ai_base_url:
+              type: string
+            ai_model:
+              type: string
+            has_ai_api_key:
+              type: boolean
+            ai_fail_open:
+              type: boolean
+            has_pushover_app_token:
+              type: boolean
+            has_pushover_primary_key:
+              type: boolean
+            has_pushover_backup_key:
+              type: boolean
+            escalation_wait_seconds:
+              type: integer
+              minimum: 30
+              maximum: 600
+            digest_schedule:
+              type: string
+              enum: [WEEKLY, DAILY, OFF]
+            digest_hour:
+              type: integer
+              minimum: 0
+              maximum: 23
+            has_healthchecks_url:
+              type: boolean
+        easy_cloud:
+          type: object
+          required: [email, registered, quota_remaining]
+          properties:
+            email:
+              type: string
+            registered:
+              type: boolean
+            quota_remaining:
+              type: [integer, "null"]
+
+    HubConfigUpdateRequest:
+      type: object
+      description: Partial or full configuration update. Omitting or passing null for write-only secret fields preserves existing stored secrets; passing an empty string explicitly clears them.
+      properties:
+        operating_mode:
+          type: string
+          enum: [GUARD_SCREEN, HEADLESS]
+        backend_mode:
+          type: string
+          enum: [LOCAL_TEST_ONLY, SELF_MANAGED, FREE_BETA_CLOUD]
+        verification_order:
+          type: string
+          enum: [AI_FIRST, COUNTDOWN_FIRST]
+        video_source:
+          type: string
+          enum: [BUILT_IN_CAMERA, RTSP]
+        rtsp_url:
+          type: [string, "null"]
+        night_dim_start:
+          type: string
+        night_dim_end:
+          type: string
+        tts_language:
+          type: string
+          enum: [EN, ZH]
+        auto_start_on_boot:
+          type: boolean
+        new_admin_pin:
+          type: [string, "null"]
+          pattern: "^[0-9]{6}$"
+        exclusion_zones:
+          type: array
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/ExclusionZone"
+        screening:
+          $ref: "#/components/schemas/ScreeningThresholds"
+        self_managed:
+          type: object
+          properties:
+            ai_base_url:
+              type: string
+            ai_model:
+              type: string
+            ai_api_key:
+              type: [string, "null"]
+            ai_fail_open:
+              type: boolean
+            pushover_app_token:
+              type: [string, "null"]
+            pushover_primary_key:
+              type: [string, "null"]
+            pushover_backup_key:
+              type: [string, "null"]
+            escalation_wait_seconds:
+              type: integer
+            digest_schedule:
+              type: string
+              enum: [WEEKLY, DAILY, OFF]
+            digest_hour:
+              type: integer
+            healthchecks_url:
+              type: [string, "null"]
+        easy_cloud:
+          type: object
+          properties:
+            email:
+              type: string
+            consent_accepted:
+              type: boolean
+
+    EventLogItem:
+      type: object
+      required:
+        - event_id
+        - timestamp
+        - trigger_source
+        - ai_verdict
+        - resolution
+        - is_starred_for_doctor
+        - has_collage_preview
+      properties:
+        event_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        trigger_source:
+          type: string
+        ai_verdict:
+          type: string
+        ai_reason:
+          type: [string, "null"]
+        resolution:
+          type: string
+        is_starred_for_doctor:
+          type: boolean
+        saved_as_false_positive_ref:
+          type: boolean
+        has_collage_preview:
+          type: boolean
+        collage_url:
+          type: [string, "null"]
+
+    ActionResult:
+      type: object
+      required: [ok, message]
+      properties:
+        ok:
+          type: boolean
+        message:
+          type: string
+
+paths:
+  /api/login:
+    post:
+      summary: Authenticate with 6-digit Admin PIN and issue session cookie
+      security:
+        - CsrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pin]
+              properties:
+                pin:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+      responses:
+        "200":
+          description: Login succeeded; sets HttpOnly SameSite=Strict openmipo_session cookie.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+        "401":
+          description: Invalid PIN
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Too many failed PIN attempts; temporary lockout active.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/logout:
+    post:
+      summary: Invalidate current session cookie
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/status:
+    get:
+      summary: Poll live watcher, thermal, permission, and PipelineHealthGate telemetry
+      security:
+        - SessionCookie: []
+      responses:
+        "200":
+          description: Live hub status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubStatusResponse"
+
+  /api/snapshot.jpg:
+    get:
+      summary: Capture or fetch latest video frame with optional YOLO & exclusion-zone overlay
+      security:
+        - SessionCookie: []
+      parameters:
+        - name: overlay
+          in: query
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: JPEG snapshot
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+
+  /api/config:
+    get:
+      summary: Read sanitized hub configuration (write-only secrets masked)
+      security:
+        - SessionCookie: []
+      responses:
+        "200":
+          description: Current sanitized configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HubConfigReadResponse"
+    put:
+      summary: Save configuration changes and hot-reload EdgeWatcherService
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HubConfigUpdateRequest"
+      responses:
+        "200":
+          description: Configuration saved and applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/events:
+    get:
+      summary: List recent local events (ring log, default last 20)
+      security:
+        - SessionCookie: []
+      responses:
+        "200":
+          description: Recent events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events]
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EventLogItem"
+
+  /api/events/{eventId}/false-positive:
+    post:
+      summary: Archive event's stitched collage as a local false-positive reference for future Vision AI calls (FIFO capped at 4)
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/EventIdParam"
+      responses:
+        "200":
+          description: Archived false-positive reference
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/events/{eventId}/star:
+    post:
+      summary: Toggle is_starred_for_doctor protection flag on an event/clip
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      parameters:
+        - $ref: "#/components/parameters/EventIdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [starred]
+              properties:
+                starred:
+                  type: boolean
+      responses:
+        "200":
+          description: Star state updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/export/activity.json:
+    get:
+      summary: Export local Room SQLite activity journal conforming to OpenActivitySchema v1
+      security:
+        - SessionCookie: []
+      responses:
+        "200":
+          description: OpenActivitySchema v1 JSON file
+          content:
+            application/json:
+              schema:
+                $ref: "./open_activity_schema_v1.json"
+
+  /api/control/pause:
+    post:
+      summary: Pause/stop hub monitoring service
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Hub paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/control/resume:
+    post:
+      summary: Start/resume hub monitoring service
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Hub resuming
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/control/restart:
+    post:
+      summary: Restart hub monitoring service with latest config
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Hub restarting
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/events/{eventId}/collage.jpg:
+    get:
+      summary: Fetch saved 3-frame event collage preview JPEG
+      security:
+        - SessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/EventIdParam"
+      responses:
+        "200":
+          description: Collage JPEG
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+
+  /api/test/ai:
+    post:
+      summary: Test BYOK Vision AI endpoint connectivity with current snapshot
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Vision AI test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/test/pushover:
+    post:
+      summary: Send test Pushover critical alert to verify silent-mode / DND bypass
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Test Pushover alert result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/test/heartbeat:
+    post:
+      summary: Trigger immediate health-gated heartbeat ping test
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Heartbeat test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
+
+  /api/test/digest:
+    post:
+      summary: Send sample Pushover priority=-1 quiet weekly digest
+      security:
+        - SessionCookie: []
+          CsrfHeader: []
+      responses:
+        "200":
+          description: Sample digest result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActionResult"
