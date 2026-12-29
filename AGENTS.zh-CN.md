@@ -60,3 +60,9 @@ openmipo/
   ./build-local.sh --offline :app:testDebugUnitTest :app:assembleDebug
   ```
 - 更新工程文档时同步维护 `.zh-CN.md` 伴读版。
+
+## 5. PR 审查纪律（所有 agent 通用）
+
+1. 做 issue 的工作在 `feat/*` 或 `fix/*` 分支上进行，每个 issue 只开 **一个** PR——正文含 `Closes #<issue>`，打 `need-review` 标签。
+2. **绝不自己合并自己开的 PR。** 开 PR 的 agent 的职责到“PR 建好且 CI 全绿”为止；由人或其他审查会话来 review 并合并。
+3. CI 检查未完成时绝不合并（也不请求合并）——先等全部通过（Android PR：`sync_locales --check` + 质量门禁 + `:app:testDebugUnitTest`）。
