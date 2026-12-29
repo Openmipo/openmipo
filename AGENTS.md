@@ -1,7 +1,7 @@
 # AGENTS.md — Mipo Home (`openmipo`)
 
 > Contributor & AI agent engineering guide for **`openmipo`**.
-> - Architecture & design tokens: [`DESIGN_BRIEF.md`](DESIGN_BRIEF.md) ([中文](DESIGN_BRIEF.zh-CN.md))
+> - Tasks & design decisions: **GitHub Issues & Projects** (no `TODO.md` or `DESIGN_BRIEF.md`)
 > - Android rules: [`android/AGENTS.md`](android/AGENTS.md)
 > - Chinese companion: [`AGENTS.zh-CN.md`](AGENTS.zh-CN.md)
 

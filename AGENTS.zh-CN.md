@@ -1,7 +1,7 @@
 # AGENTS.md — Mipo Home (`openmipo`) 中文伴读版
 
 > 对应英文原件：[`AGENTS.md`](AGENTS.md)。
-> - 架构与设计规范：[`DESIGN_BRIEF.zh-CN.md`](DESIGN_BRIEF.zh-CN.md)
+> - 任务与设计决策：统一使用 **GitHub Issues 与 GitHub Projects**（不再维护 `TODO.md` 或 `DESIGN_BRIEF.md`）
 > - Android 目录规范：[`android/AGENTS.zh-CN.md`](android/AGENTS.zh-CN.md)
 
 ## 1. 仓库结构
