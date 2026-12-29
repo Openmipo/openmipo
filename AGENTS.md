@@ -61,3 +61,9 @@ openmipo/
   cd android && ./build-local.sh --offline :app:testDebugUnitTest :app:assembleDebug
   ```
 - Keep `.zh-CN.md` companion docs in sync when updating Markdown guides.
+
+## 5. Pull-Request Discipline (all agents)
+
+1. Issue work happens on a `feat/*` or `fix/*` branch and produces exactly **one** pull request per issue — `Closes #<issue>` in the body, label `need-review`.
+2. **Never merge your own PR.** The author agent's job ends at opening the PR with passing CI; a human or a separate reviewer session reviews and merges it.
+3. Never merge (or request a merge) while CI checks are still pending — wait for checks to pass first (Android PRs: `sync_locales --check` + quality gate + `:app:testDebugUnitTest`).
