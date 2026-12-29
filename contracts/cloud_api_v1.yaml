@@ -620,7 +620,7 @@ paths:
 
   /v1/voice/callback:
     post:
-      summary: Handle Twilio interactive voice keypad (DTMF 1=Confirm, 2=False Positive, 9=Repeat)
+      summary: Handle Twilio interactive voice keypad (single-key DTMF — 1 = Confirm & stop follow-up calls; any other key or silence replays once and escalation continues to the backup contact; false-alarm marking stays on the photo ack page)
       responses:
         "200":
           description: TwiML voice response
