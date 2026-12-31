@@ -132,7 +132,16 @@
     "perm_allow": "Allow",
     "perm_enable": "Enable",
     "home_name_saved": "✓ Saved: %1$s",
-    "alerts_page_title": "Family Alerts"
+    "alerts_page_title": "Family Alerts",
+    "cloud_delete_account_btn": "Delete cloud account",
+    "cloud_delete_account_title": "Delete Cloud Account?",
+    "cloud_delete_account_body": "This will permanently delete your Mipo Home cloud account and erase pending alerts, saved settings, and any Cloud Plus backup. This cannot be undone. Your local hub settings stay on this phone.",
+    "cloud_delete_account_confirm": "Yes, Delete Cloud Account",
+    "cloud_delete_account_success": "Your cloud account and data have been permanently deleted.",
+    "cloud_delete_account_unauthorized": "This phone's cloud sign-in is no longer valid. Please refresh your status or activate Cloud Free again.",
+    "cloud_delete_account_unverified": "Please confirm your email link first, then delete your cloud account.",
+    "cloud_delete_account_network": "Mipo could not reach Cloud service. Please check Wi-Fi and try again.",
+    "cloud_delete_account_failed": "Cloud account could not be deleted right now. Please try again."
   },
   "web": {
     "login_title": "Mipo Home Console",

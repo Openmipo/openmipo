@@ -209,6 +209,51 @@ class MipoCloudClient(
         }
     }
 
+    /**
+     * Permanently deletes the authenticated household's cloud account and data.
+     * `DELETE /v1/account` requires the device bearer token and an explicit `{"confirm":"DELETE"}` body.
+     */
+    fun deleteAccount(
+        baseUrl: String,
+        deviceToken: String,
+    ): CloudSimpleResult {
+        val url = endpoint(baseUrl, "/v1/account")
+            ?: return CloudSimpleResult(ok = false, message = "Invalid cloud server URL.")
+        return try {
+            val req = Request.Builder()
+                .url(url)
+                .header("Authorization", "Bearer ${deviceToken.trim()}")
+                .header("Content-Type", "application/json")
+                .delete("{\"confirm\":\"DELETE\"}".toRequestBody(JSON_MEDIA))
+                .build()
+            httpClient.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (resp.isSuccessful) {
+                    CloudSimpleResult(
+                        ok = true,
+                        message = readString(
+                            body,
+                            "message",
+                            "Your Mipo Home cloud account and data have been permanently deleted.",
+                        ),
+                        httpStatus = resp.code,
+                    )
+                } else {
+                    CloudSimpleResult(
+                        ok = false,
+                        errorCode = readString(body, "error"),
+                        message = readString(body, "message", "Cloud account could not be deleted."),
+                        httpStatus = resp.code,
+                    )
+                }
+            }
+        } catch (_: IOException) {
+            CloudSimpleResult(ok = false, message = "Mipo could not reach Cloud service. Please check Wi-Fi.")
+        } catch (e: Exception) {
+            CloudSimpleResult(ok = false, message = e.javaClass.simpleName)
+        }
+    }
+
     fun requestPhoneOtp(
         baseUrl: String,
         deviceToken: String,
