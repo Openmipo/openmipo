@@ -2,6 +2,7 @@ package com.openmipo.hub.service
 
 import android.content.Context
 import com.openmipo.hub.BuildConfig
+import com.openmipo.hub.R
 import com.openmipo.hub.alert.AlertBackendFactory
 import com.openmipo.hub.alert.OpenAiVisionVerifier
 import com.openmipo.hub.alert.PushoverClient
@@ -364,6 +365,75 @@ object HubAppController {
 
     suspend fun requestCloudPlusUpgrade(context: Context): CloudActionOutcome = withContext(Dispatchers.IO) {
         requestCloudPlusUpgradeBlocking(context)
+    }
+
+    /**
+     * Permanently deletes the verified cloud account via `DELETE /v1/account`.
+     * On success, clears local cloud credentials/state (keeping local hub settings untouched)
+     * and restarts the running hub so heartbeats stop uploading under the deleted account.
+     */
+    fun deleteCloudAccountBlocking(context: Context): CloudActionOutcome {
+        val appCtx = context.applicationContext
+        val store = SecureConfigStore(appCtx)
+        val current = store.loadConfig()
+        if (!current.isCloudRegistered()) {
+            return CloudActionOutcome(
+                ok = false,
+                message = appCtx.getString(R.string.cloud_delete_account_failed),
+                updatedConfig = current,
+            )
+        }
+        val res = cloudClient.deleteAccount(
+            baseUrl = current.cloudBaseUrl,
+            deviceToken = current.cloudDeviceToken,
+        )
+        if (!res.ok) {
+            val message = when {
+                res.httpStatus == 401 -> appCtx.getString(R.string.cloud_delete_account_unauthorized)
+                res.httpStatus == 403 || res.errorCode == "EMAIL_VERIFICATION_PENDING" ->
+                    appCtx.getString(R.string.cloud_delete_account_unverified)
+                res.httpStatus == 0 -> appCtx.getString(R.string.cloud_delete_account_network)
+                else -> appCtx.getString(R.string.cloud_delete_account_failed)
+            }
+            return CloudActionOutcome(
+                ok = false,
+                message = message,
+                updatedConfig = current,
+            )
+        }
+        val cleared = current.copy(
+            cloudEmail = "",
+            cloudBackupEmail = "",
+            cloudDeviceId = "",
+            cloudDeviceToken = "",
+            cloudEmailVerified = false,
+            cloudPhone = "",
+            cloudPhoneVerified = false,
+            cloudTier = WatcherConfig.DEFAULT_CLOUD_TIER,
+            cloudActiveDays = 0,
+            cloudMonthlyAiRemaining = 20,
+            cloudMonthlyVoiceRemaining = 0,
+        )
+        store.saveConfig(cleared)
+        WatcherState.update {
+            it.copy(
+                cloudTier = cleared.cloudTier,
+                cloudActiveDays = 0,
+                cloudQuotaRemaining = cleared.cloudMonthlyAiRemaining,
+            )
+        }
+        if (WatcherState.state.value.isRunning) {
+            EdgeWatcherService.restart(appCtx)
+        }
+        return CloudActionOutcome(
+            ok = true,
+            message = appCtx.getString(R.string.cloud_delete_account_success),
+            updatedConfig = cleared,
+        )
+    }
+
+    suspend fun deleteCloudAccount(context: Context): CloudActionOutcome = withContext(Dispatchers.IO) {
+        deleteCloudAccountBlocking(context)
     }
 
     /**

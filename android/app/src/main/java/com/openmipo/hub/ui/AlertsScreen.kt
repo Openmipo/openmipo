@@ -60,6 +60,7 @@ fun AlertsScreen(
     onActivateCloudEmail: suspend (String) -> Pair<Boolean, String>,
     onRefreshCloudStatus: suspend () -> Pair<Boolean, String>,
     onUpgradeCloudPlus: suspend () -> Pair<Boolean, String>,
+    onDeleteCloudAccount: suspend () -> Pair<Boolean, String>,
     onSaveConfig: (WatcherConfig) -> Unit,
     onOpenSettings: () -> Unit = {},
 ) {
@@ -68,6 +69,7 @@ fun AlertsScreen(
     var emailInput by remember(config.cloudEmail) { mutableStateOf(config.cloudEmail) }
     var showEmailEditor by remember(config.cloudEmailVerified, config.cloudDeviceToken) { mutableStateOf(false) }
     var pendingModeSwitch by remember { mutableStateOf<BackendMode?>(null) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
     var cloudBusy by remember { mutableStateOf(false) }
     var cloudStatusMsg by remember { mutableStateOf("") }
     var cloudStatusOk by remember { mutableStateOf(true) }
@@ -137,6 +139,56 @@ fun AlertsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { pendingModeSwitch = null }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            },
+        )
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!cloudBusy) showDeleteDialog = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.cloud_delete_account_title),
+                    color = MipoPalette.AlertRedText,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.cloud_delete_account_body),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            },
+            confirmButton = {
+                Button(
+                    enabled = !cloudBusy,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MipoPalette.AlertRed,
+                        contentColor = Color.White,
+                    ),
+                    onClick = {
+                        showDeleteDialog = false
+                        cloudBusy = true
+                        scope.launch {
+                            try {
+                                val (ok, msg) = onDeleteCloudAccount()
+                                cloudStatusOk = ok
+                                cloudStatusMsg = msg
+                            } finally {
+                                cloudBusy = false
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.cloud_delete_account_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !cloudBusy,
+                    onClick = { showDeleteDialog = false },
+                ) {
                     Text(stringResource(R.string.btn_cancel))
                 }
             },
@@ -275,6 +327,17 @@ fun AlertsScreen(
                             ) {
                                 Text("↻ " + stringResource(R.string.btn_refresh_status), color = MipoPalette.SageDark)
                             }
+                        }
+                        TextButton(
+                            enabled = !cloudBusy,
+                            onClick = { showDeleteDialog = true },
+                            modifier = Modifier.align(Alignment.End),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.cloud_delete_account_btn),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MipoPalette.AlertRedText,
+                            )
                         }
                     } else if (config.isCloudRegistered()) {
                         Column(

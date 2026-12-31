@@ -581,6 +581,154 @@ paths:
         "200":
           description: Unsubscribed from weekly summary emails only
 
+  /v1/account:
+    delete:
+      summary: Permanently delete the authenticated household's cloud account and data
+      description: |
+        Self-service permanent account deletion for a verified account. Requires the device bearer
+        token and an explicit JSON confirmation body `{"confirm":"DELETE"}`. Deletes the DevicesTable
+        row, pending EventsTable events, and any Cloud Plus S3 backup object; UsageTable month-keyed
+        counters expire naturally. Rotates the digest unsubscribe token and sends one plain-language
+        confirmation email (en/zh). Unverified accounts are rejected with 403 and wrong/missing device
+        tokens with 401.
+      security:
+        - DeviceBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm:
+                  type: string
+                  enum: [DELETE]
+                  description: Must be the exact string DELETE to confirm permanent erasure.
+      responses:
+        "200":
+          description: Account and associated cloud data permanently deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, deleted, message]
+                properties:
+                  ok:
+                    type: boolean
+                  deleted:
+                    type: boolean
+                  message:
+                    type: string
+        "400":
+          description: Missing or invalid confirmation body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+        "401":
+          description: Missing or invalid device token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+        "403":
+          description: Email is not verified yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+
+  /v1/account/delete-request:
+    post:
+      summary: Send a one-time email link to confirm permanent account deletion
+      description: |
+        Device-authenticated request that stages a one-time hashed deletion token with an expiry and
+        emails a bot-safe confirmation link to the verified account email address. GET on the link
+        only renders the confirmation page; POST performs the deletion.
+      security:
+        - DeviceBearerAuth: []
+      responses:
+        "200":
+          description: Deletion confirmation email sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, expires_in_seconds, message]
+                properties:
+                  status:
+                    type: string
+                    enum: [DELETION_EMAIL_SENT]
+                  expires_in_seconds:
+                    type: integer
+                    minimum: 60
+                  message:
+                    type: string
+        "401":
+          description: Missing or invalid device token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+        "403":
+          description: Email is not verified yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudErrorResponse"
+
+  /v1/account/delete:
+    get:
+      summary: Render the bot-safe account deletion confirmation page (never mutates account state)
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Read-only confirmation HTML page containing a POST form
+        "400":
+          description: Missing deletion token
+        "404":
+          description: Deletion token is invalid or already used
+        "410":
+          description: Deletion token has expired
+    post:
+      summary: Confirm and permanently delete the account for a valid one-time email link token
+      parameters:
+        - name: token
+          in: query
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+      responses:
+        "200":
+          description: Account permanently deleted and one confirmation email sent
+        "400":
+          description: Missing deletion token
+        "404":
+          description: Deletion token is invalid or already used (replayed link)
+        "410":
+          description: Deletion token has expired
+
   /v1/billing/checkout:
     post:
       summary: Create a Stripe Checkout session URL to upgrade a verified device/email to Cloud Plus

@@ -634,6 +634,11 @@ private fun OpenMipoHubApp(
                         }
                         res.ok to res.message
                     },
+                    onDeleteCloudAccount = {
+                        val res: CloudActionOutcome = HubAppController.deleteCloudAccount(context)
+                        config = res.updatedConfig
+                        res.ok to res.message
+                    },
                     onSaveConfig = saveConfig,
                     onOpenSettings = { selectedTab = 3 },
                 )

@@ -228,6 +228,51 @@ class HybridCloudAndTelemetryTest {
     }
 
     @Test
+    fun mipoCloudClientDeleteAccountUsesDeleteConfirmationAndHandlesErrors() {
+        val baseUrl = server.url("").toString().trimEnd('/')
+        val client = MipoCloudClient()
+
+        server.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """{"ok":true,"deleted":true,"message":"Your Mipo Home cloud account and data have been permanently deleted."}""",
+            ),
+        )
+        val okRes = client.deleteAccount(baseUrl, "mipo_dev_xyz")
+        assertTrue(okRes.ok)
+        assertEquals(200, okRes.httpStatus)
+        assertTrue(okRes.message.contains("permanently deleted"))
+        val okReq = server.takeRequest()
+        assertEquals("DELETE", okReq.method)
+        assertEquals("/v1/account", okReq.path)
+        assertEquals("Bearer mipo_dev_xyz", okReq.getHeader("Authorization"))
+        val okBody = okReq.body.readUtf8()
+        assertTrue("Expected explicit DELETE confirmation body: $okBody", okBody.contains("\"confirm\":\"DELETE\""))
+
+        server.enqueue(
+            MockResponse().setResponseCode(401).setBody(
+                """{"error":"UNAUTHORIZED_DEVICE","message":"Missing or invalid device token."}""",
+            ),
+        )
+        val unauth = client.deleteAccount(baseUrl, "mipo_dev_bad")
+        assertFalse(unauth.ok)
+        assertEquals(401, unauth.httpStatus)
+        assertEquals("UNAUTHORIZED_DEVICE", unauth.errorCode)
+        assertEquals("Bearer mipo_dev_bad", server.takeRequest().getHeader("Authorization"))
+
+        server.enqueue(
+            MockResponse().setResponseCode(403).setBody(
+                """{"error":"EMAIL_VERIFICATION_PENDING","message":"Please confirm your email address before deleting your account."}""",
+            ),
+        )
+        val unverified = client.deleteAccount(baseUrl, "mipo_dev_xyz")
+        assertFalse(unverified.ok)
+        assertEquals(403, unverified.httpStatus)
+        assertEquals("EMAIL_VERIFICATION_PENDING", unverified.errorCode)
+        assertTrue(unverified.message.contains("confirm your email"))
+        server.takeRequest()
+    }
+
+    @Test
     fun directTwilioClientUsesBasicAuthAndInlineTwiml() {
         server.enqueue(MockResponse().setResponseCode(201).setBody("""{"sid":"CA123"}"""))
         val twilio = DirectTwilioClient(apiBaseUrl = server.url("").toString().trimEnd('/'))
