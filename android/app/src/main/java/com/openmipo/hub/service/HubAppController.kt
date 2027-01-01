@@ -47,8 +47,16 @@ object HubAppController {
     fun initOnAppCreate(context: Context) {
         val appCtx = context.applicationContext
         val store = SecureConfigStore(appCtx)
+        val savedConfig = store.loadConfig()
         val lastHb = store.loadLastHeartbeat()
         WatcherState.hydrateHeartbeat(lastHb.at, lastHb.ok, lastHb.detail)
+        WatcherState.update {
+            it.copy(
+                cloudTier = savedConfig.cloudTier,
+                cloudActiveDays = savedConfig.cloudActiveDays,
+                cloudQuotaRemaining = savedConfig.cloudMonthlyAiRemaining,
+            )
+        }
         WebAdminServerHost.ensureStarted(appCtx)
     }
 
