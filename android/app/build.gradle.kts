@@ -1,3 +1,4 @@
+import org.gradle.api.GradleException
 import java.io.File
 import java.net.URI
 import java.nio.file.Files
@@ -12,6 +13,14 @@ plugins {
 val generatedOnnxAssetsDir = layout.buildDirectory.dir("generated/onnxAssets")
 val generatedWebAdminAssetsDir = layout.buildDirectory.dir("generated/webAdminAssets")
 val generatedSharedConfigAssetsDir = layout.buildDirectory.dir("generated/sharedConfigAssets")
+
+val debugKeystorePath = System.getenv("ANDROID_DEBUG_KEYSTORE_FILE").orEmpty().trim()
+val isGithubActions = System.getenv("GITHUB_ACTIONS") == "true"
+if (isGithubActions && debugKeystorePath.isEmpty()) {
+    throw GradleException(
+        "ANDROID_DEBUG_KEYSTORE_FILE is required in GitHub Actions so debug APKs use the persistent keystore.",
+    )
+}
 
 val bundleOnnxModel by tasks.registering {
     val modelFilename = "yolo26n-pose.onnx"
@@ -92,6 +101,17 @@ android {
         }
     }
 
+    signingConfigs {
+        if (debugKeystorePath.isNotEmpty()) {
+            getByName("debug") {
+                storeFile = file(debugKeystorePath)
+                storePassword = System.getenv("ANDROID_DEBUG_KEYSTORE_PASSWORD").orEmpty()
+                keyAlias = System.getenv("ANDROID_DEBUG_KEY_ALIAS").orEmpty().ifBlank { "androiddebugkey" }
+                keyPassword = System.getenv("ANDROID_DEBUG_KEY_PASSWORD").orEmpty()
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -102,6 +122,9 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            if (debugKeystorePath.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 
