@@ -48,4 +48,30 @@ object CloudEndpointPolicy {
             cleanedSaved
         }
     }
+
+    /**
+     * Returns true when the effective gateway URL points to a different backend than the one
+     * stored in preferences (ignoring trailing slashes, case, and the legacy prod alias rename),
+     * so stale `cloud_device_token` credentials are cleared instead of causing 401 deadlocks.
+     */
+    fun shouldInvalidateTokenOnGatewaySwitch(
+        savedUrl: String,
+        effectiveUrl: String,
+    ): Boolean {
+        val cleanSaved = normalizeUrl(savedUrl)
+        val cleanEffective = normalizeUrl(effectiveUrl)
+        if (cleanSaved.isBlank() || cleanEffective.isBlank()) {
+            return false
+        }
+        if (cleanSaved.equals(cleanEffective, ignoreCase = true)) {
+            return false
+        }
+        if (
+            cleanSaved.equals(LEGACY_CLOUD_BASE_URL, ignoreCase = true) &&
+            cleanEffective.equals(PROD_CLOUD_BASE_URL, ignoreCase = true)
+        ) {
+            return false
+        }
+        return true
+    }
 }

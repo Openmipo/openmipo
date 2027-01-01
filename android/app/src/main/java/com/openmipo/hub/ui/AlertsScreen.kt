@@ -190,7 +190,7 @@ fun AlertsScreen(
                     enabled = !cloudBusy,
                     onClick = { showDeleteDialog = false },
                 ) {
-                    Text(stringResource(R.string.btn_cancel))
+                    Text(stringResource(R.string.cloud_delete_account_keep))
                 }
             },
         )
@@ -468,6 +468,14 @@ fun AlertsScreen(
                         }
                     }
 
+                    if (cloudStatusMsg.isNotBlank()) {
+                        Text(
+                            text = cloudStatusMsg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (cloudStatusOk) MipoPalette.SageDark else MipoPalette.AlertRedText,
+                        )
+                    }
+
                     Text(
                         text = stringResource(R.string.cloud_consent_hint),
                         style = MaterialTheme.typography.labelSmall,
@@ -515,14 +523,6 @@ fun AlertsScreen(
                                 style = MaterialTheme.typography.labelSmall,
                             )
                         }
-                    }
-
-                    if (cloudStatusMsg.isNotBlank()) {
-                        Text(
-                            text = cloudStatusMsg,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (cloudStatusOk) MipoPalette.SageDark else MipoPalette.AlertRedText,
-                        )
                     }
                 } else {
                     val hasLocalChannel = config.hasAnyPureLocalChannel()

@@ -67,4 +67,43 @@ class CloudEndpointPolicyTest {
             ),
         )
     }
+
+    @Test
+    fun gatewaySwitchInvalidatesTokenOnlyAcrossDifferentBackends() {
+        assertEquals(
+            true,
+            CloudEndpointPolicy.shouldInvalidateTokenOnGatewaySwitch(
+                savedUrl = "https://api.mipohome.com",
+                effectiveUrl = "https://staging-api.mipohome.com",
+            ),
+        )
+        assertEquals(
+            true,
+            CloudEndpointPolicy.shouldInvalidateTokenOnGatewaySwitch(
+                savedUrl = "https://staging-api.mipohome.com",
+                effectiveUrl = "http://192.0.2.10:8000",
+            ),
+        )
+        assertEquals(
+            false,
+            CloudEndpointPolicy.shouldInvalidateTokenOnGatewaySwitch(
+                savedUrl = "https://staging-api.mipohome.com/",
+                effectiveUrl = "https://staging-api.mipohome.com",
+            ),
+        )
+        assertEquals(
+            false,
+            CloudEndpointPolicy.shouldInvalidateTokenOnGatewaySwitch(
+                savedUrl = "https://api.openmipo.com/",
+                effectiveUrl = "https://api.mipohome.com",
+            ),
+        )
+        assertEquals(
+            false,
+            CloudEndpointPolicy.shouldInvalidateTokenOnGatewaySwitch(
+                savedUrl = "",
+                effectiveUrl = "https://staging-api.mipohome.com",
+            ),
+        )
+    }
 }
