@@ -145,8 +145,6 @@ data class AlertCopyTemplates(
     val fallFailOpenBody: String = DEFAULT_FALL_FAIL_OPEN_BODY,
     val fallDirectTitle: String = DEFAULT_FALL_DIRECT_TITLE,
     val fallDirectBody: String = DEFAULT_FALL_DIRECT_BODY,
-    val manualSosTitle: String = DEFAULT_MANUAL_SOS_TITLE,
-    val manualSosBody: String = DEFAULT_MANUAL_SOS_BODY,
 ) {
     companion object {
         const val DEFAULT_FALL_CONFIRMED_TITLE = "Mipo Home Alert — {room}"
@@ -176,12 +174,6 @@ data class AlertCopyTemplates(
         const val DEFAULT_FALL_DIRECT_BODY =
             "Home: {home} · Room: {room}\n" +
                 "Direct alert (AI review not configured). Cues: {cues}. Please check the 3 attached snapshots.\n" +
-                "Auxiliary alert — not a medical device."
-
-        const val DEFAULT_MANUAL_SOS_TITLE = "Mipo Home SOS — {room}"
-        const val DEFAULT_MANUAL_SOS_BODY =
-            "Home: {home} · Room: {room}\n" +
-                "Manual SOS button was pressed on the hub. Please check in right away.\n" +
                 "Auxiliary alert — not a medical device."
     }
 }
@@ -318,8 +310,6 @@ object DeclarativeRulesParser {
             append("  fall_fail_open_body: ").append(q(c.alerts.fallFailOpenBody)).append('\n')
             append("  fall_direct_title: ").append(q(c.alerts.fallDirectTitle)).append('\n')
             append("  fall_direct_body: ").append(q(c.alerts.fallDirectBody)).append('\n')
-            append("  manual_sos_title: ").append(q(c.alerts.manualSosTitle)).append('\n')
-            append("  manual_sos_body: ").append(q(c.alerts.manualSosBody)).append('\n')
         }
     }
 
@@ -391,8 +381,6 @@ object DeclarativeRulesParser {
             fallFailOpenBody = optString(alertsMap, "fall_fail_open_body", d.alerts.fallFailOpenBody),
             fallDirectTitle = optString(alertsMap, "fall_direct_title", d.alerts.fallDirectTitle),
             fallDirectBody = optString(alertsMap, "fall_direct_body", d.alerts.fallDirectBody),
-            manualSosTitle = optString(alertsMap, "manual_sos_title", d.alerts.manualSosTitle),
-            manualSosBody = optString(alertsMap, "manual_sos_body", d.alerts.manualSosBody),
         )
 
         return MipoRulesConfig(

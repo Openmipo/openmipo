@@ -14,7 +14,7 @@
 - **Overview** — status summary + event timeline (photo collage / 25 s replay).
 - **Live View & Rest Zones** — always-on 17-point snapshot and per-camera 4-point perspective rest zones.
 - **Family Alerts** — mode-aware: Cloud Free / Cloud Plus, or Direct (BYOK AI, Pushover, Healthchecks).
-- **Settings** — home name, app/alert language, Companion Clock SOS/night dim, summary schedule, access PIN.
+- **Settings** — home name, app/alert language, Companion Clock night dim, summary schedule, access PIN.
 - **Advanced** — pose-rules YAML editor and hub health/maintenance/diagnostics.
 
 The Cloud AI prompt (`verify_system.txt`) is server-managed and is **never** exposed as an editable field at any user level. The 5-step growth journey is intentionally hidden in the App for now.

@@ -57,5 +57,3 @@ alerts:
   fall_fail_open_body: "Home: {home} · Room: {room}\nMipo could not reach Cloud AI in time ({ai_reason}), so Mipo sent these 3 snapshots immediately to stay safe. Cues: {cues}.\nAuxiliary alert — not a medical device."
   fall_direct_title: "Mipo Home Alert — {room}"
   fall_direct_body: "Home: {home} · Room: {room}\nMipo spotted a possible fall (Cloud AI review not configured). Cues: {cues}. Please check the 3 attached snapshots.\nAuxiliary alert — not a medical device."
-  manual_sos_title: "Mipo Home SOS — {room}"
-  manual_sos_body: "Home: {home} · Room: {room}\nManual SOS button was pressed on Mipo Home. Please check in right away.\nAuxiliary alert — not a medical device."

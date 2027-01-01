@@ -108,25 +108,6 @@ object AlertMessageFormatter {
         )
     }
 
-    fun formatManualSos(
-        templates: AlertCopyTemplates,
-        home: String,
-        room: String,
-    ): FormattedAlertMessage {
-        val vars = baseVars(
-            home = home,
-            room = room,
-            cues = listOf("MANUAL_SOS"),
-            aiVerdict = AiVerdict.SKIPPED.name,
-            aiConfidence = null,
-            aiReason = "Manual SOS triggered",
-        )
-        return FormattedAlertMessage(
-            title = render(templates.manualSosTitle, vars),
-            body = render(templates.manualSosBody, vars),
-        )
-    }
-
     private fun baseVars(
         home: String,
         room: String,

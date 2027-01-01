@@ -5,7 +5,7 @@ Exercises every primary interactive flow via ADB + uiautomator + live :8080 Web 
 - Tab 1 (Today / 今日): Companion Clock open + top-left 2s lock exit + 25s pretend-fall test & camera launcher
 - Tab 2 (Devices / 设备): 4s LAN discovery scan + camera cards + Live 17-point skeleton angle preview
 - Tab 3 (Alerts / 提醒): Cloud/Direct alert-mode cards + Cloud Free email state
-- Tab 4 (Settings / 设置): QR refresh + 6-digit PIN reveal/hide + Home Name + SOS toggle + language dropdown
+- Tab 4 (Settings / 设置): QR refresh + 6-digit PIN reveal/hide + Home Name + language dropdown
 - Embedded Web Admin (:8080): /, /locales/en.json, /locales/zh.json, /assets/mipo_bear_wave.png, /api/login -> /api/status & /api/config
 - Runtime & Crash Audit: logcat -b crash (must be empty), fatal/OOM/ANR check, battery temp, meminfo, cpuinfo, FGS status
 
@@ -487,31 +487,15 @@ class AdbQaRunner:
             self.tap_any(("Hide", "隐藏"), exact=True)
             time.sleep(0.3)
 
-        # 3c. Home Name + SOS toggle (round-trip toggle so user setting stays unchanged)
+        # 3c. Home Name
         self.scroll_down()
         time.sleep(0.6)
         lower_nodes = self.dump_ui()
         has_home_name = self.find_any(lower_nodes, ("Home Name", "家庭名称")) is not None
-        sos_row = self.find_any(lower_nodes, ("Show SOS button", "显示 SOS 求助按钮"))
-        sos_ok = False
-        if sos_row is not None:
-            # Find Switch node roughly on the same row as the SOS label
-            row_cy = sos_row.center[1]
-            switches = [
-                n for n in lower_nodes
-                if ("Switch" in n.cls or n.clickable) and abs(n.center[1] - row_cy) < 90 and n.center[0] > self.screen_w // 2
-            ]
-            if switches:
-                sx, sy = switches[0].center
-                self.tap_xy(sx, sy)
-                time.sleep(0.4)
-                self.tap_xy(sx, sy)
-                time.sleep(0.4)
-                sos_ok = True
         self.record(
-            "Tab 4: Home Name & SOS toggle",
-            "PASS" if (has_home_name and sos_ok) else "FAIL",
-            f"home_name_visible={has_home_name}, sos_roundtrip_toggled={sos_ok}",
+            "Tab 4: Home Name",
+            "PASS" if has_home_name else "FAIL",
+            f"home_name_visible={has_home_name}",
         )
 
         # 3d. Language dropdown open & close

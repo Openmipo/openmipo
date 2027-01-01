@@ -248,8 +248,6 @@ data class WatcherConfig(
     val digestSchedule: DigestSchedule = DigestSchedule.WEEKLY,
     val digestHour: Int = DEFAULT_DIGEST_HOUR,
     // Milestone 1.4: Guard Screen & Stealth Mode
-    val showSosButtonOnGuardScreen: Boolean = true,
-    val sosHoldToTrigger: Boolean = true,
     val nightDimStartHour: Int = DEFAULT_NIGHT_DIM_START_HOUR,
     val nightDimEndHour: Int = DEFAULT_NIGHT_DIM_END_HOUR,
     val adminPin: String = "",

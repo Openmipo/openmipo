@@ -274,8 +274,6 @@ class SecureConfigStore(context: Context) : ConfigStore {
             ).coerceIn(30, 600),
             digestSchedule = digestSchedule,
             digestHour = plainPrefs.getInt(KEY_DIGEST_HOUR, WatcherConfig.DEFAULT_DIGEST_HOUR).coerceIn(0, 23),
-            showSosButtonOnGuardScreen = plainPrefs.getBoolean(KEY_SHOW_SOS_ON_GUARD, true),
-            sosHoldToTrigger = plainPrefs.getBoolean(KEY_SOS_HOLD_TO_TRIGGER, true),
             nightDimStartHour = plainPrefs.getInt(KEY_NIGHT_DIM_START, WatcherConfig.DEFAULT_NIGHT_DIM_START_HOUR).coerceIn(0, 23),
             nightDimEndHour = plainPrefs.getInt(KEY_NIGHT_DIM_END, WatcherConfig.DEFAULT_NIGHT_DIM_END_HOUR).coerceIn(0, 23),
             adminPin = savedAdminPin,
@@ -362,8 +360,6 @@ class SecureConfigStore(context: Context) : ConfigStore {
             .putInt(KEY_ESCALATION_WAIT_SECONDS, config.escalationWaitSeconds.coerceIn(30, 600))
             .putString(KEY_DIGEST_SCHEDULE, config.digestSchedule.name)
             .putInt(KEY_DIGEST_HOUR, config.digestHour.coerceIn(0, 23))
-            .putBoolean(KEY_SHOW_SOS_ON_GUARD, config.showSosButtonOnGuardScreen)
-            .putBoolean(KEY_SOS_HOLD_TO_TRIGGER, config.sosHoldToTrigger)
             .putInt(KEY_NIGHT_DIM_START, config.nightDimStartHour.coerceIn(0, 23))
             .putInt(KEY_NIGHT_DIM_END, config.nightDimEndHour.coerceIn(0, 23))
             .putFloat(KEY_CONF_THRESHOLD, clamped.confThreshold)
@@ -705,8 +701,6 @@ class SecureConfigStore(context: Context) : ConfigStore {
         private const val KEY_DIGEST_SCHEDULE = "digest_schedule"
         private const val KEY_DIGEST_HOUR = "digest_hour"
         private const val KEY_LAST_DIGEST_PERIOD = "last_digest_period_key"
-        private const val KEY_SHOW_SOS_ON_GUARD = "show_sos_on_guard_screen"
-        private const val KEY_SOS_HOLD_TO_TRIGGER = "sos_hold_to_trigger"
         private const val KEY_NIGHT_DIM_START = "night_dim_start_hour"
         private const val KEY_NIGHT_DIM_END = "night_dim_end_hour"
         private const val KEY_ADMIN_PIN = "admin_pin"

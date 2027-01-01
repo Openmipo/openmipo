@@ -4,7 +4,6 @@ import java.util.Locale
 
 enum class TriggerSource {
     VISION_DWELL,
-    MANUAL_SOS,
     FALL_RADAR,
     BED_EXIT_TIMEOUT,
     MORNING_INACTIVITY,

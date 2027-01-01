@@ -127,7 +127,7 @@ object CanvasCollageRenderer {
 
     /**
      * Renders a single timestamped snapshot JPEG (used for Option A upright-recovery
-     * follow-up photos and manual SOS frames) with safe downsampling and recycling.
+     * follow-up photos) with safe downsampling and recycling.
      */
     fun renderSingleFrame(
         jpegBytes: ByteArray,

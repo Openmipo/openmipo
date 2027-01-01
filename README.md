@@ -11,7 +11,7 @@ Turn a spare Android phone or tablet into a privacy-first **aging-in-place compa
 
 ## Highlights
 
-- **Companion Clock Hub (`GuardScreen`)**: Plug in a spare phone 24/7 as a high-contrast pure-black OLED digital clock with an optional oversized SOS button and automatic night dimming. Long-press top-left **2s** to unlock management.
+- **Companion Clock Hub (`GuardScreen`)**: Plug in a spare phone 24/7 as a high-contrast pure-black OLED digital clock with automatic night dimming. Long-press top-left **2s** to unlock management.
 - **On-Device 17-Point Pose Vision (`YOLO26n-pose` + XNNPACK)**: Runs locally with hardware-first RTSP decoding (`GlSurfaceTextureFrameGrabber`), static-room frame skipping, rest exclusion zones, and edge partial-body false-positive guards. Live views show the 17-point skeleton by default.
 - **Clean Two-Mode Alerts**:
   - **Cloud Mode (`Cloud Free` / `Cloud Plus`, default)**: Enter your email to activate `Cloud Free` (20 monthly zero-retention 3-frame Cloud AI reviews, inline-photo alerts from `alerts@mipohome.com`, bot-safe web confirmation, and 30-min outage alerts). `Cloud Plus` adds 200 reviews, automated wake-up calls, and encrypted config/journal backup.

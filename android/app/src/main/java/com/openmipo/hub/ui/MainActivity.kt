@@ -41,7 +41,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,7 +71,6 @@ import com.openmipo.hub.ui.theme.MipoBackdropBrush
 import com.openmipo.hub.ui.theme.MipoPalette
 import com.openmipo.hub.ui.theme.MipoTheme
 import com.openmipo.hub.util.MipoLog
-import kotlinx.coroutines.launch
 import java.util.Locale
 
 data class SystemReadiness(
@@ -353,7 +351,6 @@ private fun OpenMipoHubApp(
     onUpdateWindowMode: (isBedsideClock: Boolean, keepScreenOn: Boolean) -> Unit,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
     var config by remember { mutableStateOf(HubAppController.loadConfig(context)) }
     var webAdminPin by remember { mutableStateOf(HubAppController.ensureWebAdminPin(context)) }
@@ -460,11 +457,6 @@ private fun OpenMipoHubApp(
     if (showHomeDisplay) {
         GuardScreen(
             config = config,
-            onTriggerSos = {
-                scope.launch {
-                    HubAppController.dispatchManualSos(context, scope, config)
-                }
-            },
             onUnlockAdmin = { showHomeDisplay = false },
         )
         return

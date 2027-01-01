@@ -66,7 +66,6 @@ class DiscoveryAndI18nTest {
                 AlertMessageFormatter.formatProlongedDownOverride(tpl, "Mom's Home", "Hallway", listOf("POSE"), 165, 0.78, "Seated"),
                 AlertMessageFormatter.formatAiFailOpen(tpl, "Mom's Home", "Kitchen", listOf("POSE"), "timeout"),
                 AlertMessageFormatter.formatDirectNoAi(tpl, "Mom's Home", "Bedroom", listOf("POSE")),
-                AlertMessageFormatter.formatManualSos(tpl, "Mom's Home", "Living Room"),
             )
             for (m in msgs) {
                 val combined = "${m.title}\n${m.body}".lowercase()
