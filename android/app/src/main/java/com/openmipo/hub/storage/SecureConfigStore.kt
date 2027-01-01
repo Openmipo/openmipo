@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
+import com.openmipo.hub.BuildConfig
 import com.openmipo.hub.core.AdminPinHelper
 import com.openmipo.hub.core.BackendMode
 import com.openmipo.hub.core.CameraLensFacing
+import com.openmipo.hub.core.CloudEndpointPolicy
 import com.openmipo.hub.core.DigestSchedule
 import com.openmipo.hub.core.ExclusionZone
 import com.openmipo.hub.core.OperatingMode
@@ -187,17 +189,15 @@ class SecureConfigStore(context: Context) : ConfigStore {
             generated
         }
 
-        val rawCloudBaseUrl = plainPrefs.getString(KEY_CLOUD_BASE_URL, WatcherConfig.DEFAULT_CLOUD_BASE_URL)
+        val rawCloudBaseUrl = plainPrefs.getString(KEY_CLOUD_BASE_URL, BuildConfig.CLOUD_BASE_URL)
             .orEmpty()
             .trim()
-        val migratedCloudBaseUrl = if (
-            rawCloudBaseUrl.isBlank() ||
-            rawCloudBaseUrl.trimEnd('/').equals(WatcherConfig.LEGACY_CLOUD_BASE_URL, ignoreCase = true)
-        ) {
-            WatcherConfig.DEFAULT_CLOUD_BASE_URL
-        } else {
-            rawCloudBaseUrl
-        }
+        val migratedCloudBaseUrl = CloudEndpointPolicy.resolveEffectiveBaseUrl(
+            allowOverride = BuildConfig.ALLOW_CLOUD_URL_OVERRIDE,
+            buildConfigUrl = BuildConfig.CLOUD_BASE_URL,
+            urlExplicitlyOverridden = BuildConfig.CLOUD_URL_OVERRIDDEN,
+            savedUrl = rawCloudBaseUrl,
+        )
 
         val rawCloudTier = plainPrefs.getString(KEY_CLOUD_TIER, WatcherConfig.DEFAULT_CLOUD_TIER)
             .orEmpty()
@@ -335,6 +335,12 @@ class SecureConfigStore(context: Context) : ConfigStore {
             VideoSourceType.RTSP
         }
 
+        val persistedCloudBaseUrl = CloudEndpointPolicy.resolveEffectiveBaseUrl(
+            allowOverride = BuildConfig.ALLOW_CLOUD_URL_OVERRIDE,
+            buildConfigUrl = BuildConfig.CLOUD_BASE_URL,
+            urlExplicitlyOverridden = BuildConfig.CLOUD_URL_OVERRIDDEN,
+            savedUrl = config.cloudBaseUrl,
+        )
         plainPrefs.edit()
             .putInt(KEY_SCHEMA_VERSION, CONFIG_SCHEMA_VERSION)
             .putString(KEY_OPERATING_MODE, OperatingMode.GUARD_SCREEN.name)
@@ -374,7 +380,7 @@ class SecureConfigStore(context: Context) : ConfigStore {
             .putBoolean(KEY_FRAME_DIFF_ENABLED, clamped.frameDiffEnabled)
             .putFloat(KEY_FRAME_DIFF_THRESHOLD, clamped.frameDiffThreshold)
             .putFloat(KEY_FRAME_DIFF_MAX_SKIP, clamped.frameDiffMaxSkipSeconds.toFloat())
-            .putString(KEY_CLOUD_BASE_URL, config.cloudBaseUrl.trim().ifBlank { WatcherConfig.DEFAULT_CLOUD_BASE_URL })
+            .putString(KEY_CLOUD_BASE_URL, persistedCloudBaseUrl)
             .putString(KEY_CLOUD_EMAIL, config.cloudEmail.trim())
             .putString(KEY_CLOUD_BACKUP_EMAIL, config.cloudBackupEmail.trim())
             .putString(KEY_CLOUD_DEVICE_ID, config.cloudDeviceId.trim())

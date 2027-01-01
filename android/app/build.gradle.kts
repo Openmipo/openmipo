@@ -22,6 +22,19 @@ if (isGithubActions && debugKeystorePath.isEmpty()) {
     )
 }
 
+val prodCloudBaseUrl = "https://api.mipohome.com"
+val stagingCloudBaseUrl = "https://staging-api.mipohome.com"
+val mipoCloudBaseUrlOverride = providers.gradleProperty("mipoCloudBaseUrl")
+    .orNull
+    ?.trim()
+    ?.trimEnd('/')
+    .orEmpty()
+val nonProdCloudBaseUrl = mipoCloudBaseUrlOverride.ifBlank { stagingCloudBaseUrl }
+val hasCloudBaseUrlOverride = mipoCloudBaseUrlOverride.isNotEmpty()
+
+fun escapeBuildConfigString(value: String): String =
+    value.replace("\\", "\\\\").replace("\"", "\\\"")
+
 val bundleOnnxModel by tasks.registering {
     val modelFilename = "yolo26n-pose.onnx"
     val workspaceCachedModel = rootProject.file("../../.toolchain/models/$modelFilename")
@@ -115,6 +128,10 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Release builds stay permanently pinned to production and ignore -PmipoCloudBaseUrl.
+            buildConfigField("String", "CLOUD_BASE_URL", "\"${escapeBuildConfigString(prodCloudBaseUrl)}\"")
+            buildConfigField("boolean", "ALLOW_CLOUD_URL_OVERRIDE", "false")
+            buildConfigField("boolean", "CLOUD_URL_OVERRIDDEN", "false")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -122,9 +139,22 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            buildConfigField("String", "CLOUD_BASE_URL", "\"${escapeBuildConfigString(nonProdCloudBaseUrl)}\"")
+            buildConfigField("boolean", "ALLOW_CLOUD_URL_OVERRIDE", "true")
+            buildConfigField("boolean", "CLOUD_URL_OVERRIDDEN", hasCloudBaseUrlOverride.toString())
             if (debugKeystorePath.isNotEmpty()) {
                 signingConfig = signingConfigs.getByName("debug")
             }
+        }
+        create("staging") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".debug.staging"
+            versionNameSuffix = "-staging"
+            matchingFallbacks += listOf("debug")
+            buildConfigField("String", "CLOUD_BASE_URL", "\"${escapeBuildConfigString(nonProdCloudBaseUrl)}\"")
+            buildConfigField("boolean", "ALLOW_CLOUD_URL_OVERRIDE", "true")
+            buildConfigField("boolean", "CLOUD_URL_OVERRIDDEN", hasCloudBaseUrlOverride.toString())
         }
     }
 
@@ -174,6 +204,19 @@ tasks.matching { it.name == "assembleDebug" }.configureEach {
             val destApk = File(distDir, "openmipo-hub-debug.apk")
             Files.copy(builtApk.toPath(), destApk.toPath(), StandardCopyOption.REPLACE_EXISTING)
             logger.lifecycle("OpenMipo: copied Debug APK -> ${destApk.absolutePath} (${destApk.length() / 1024} KB)")
+        }
+    }
+}
+
+tasks.matching { it.name == "assembleStaging" }.configureEach {
+    doLast {
+        val apkDir = layout.buildDirectory.dir("outputs/apk/staging").get().asFile
+        val builtApk = apkDir.listFiles()?.firstOrNull { it.extension == "apk" }
+        if (builtApk != null && builtApk.isFile) {
+            val distDir = rootProject.file("dist").apply { mkdirs() }
+            val destApk = File(distDir, "openmipo-hub-staging.apk")
+            Files.copy(builtApk.toPath(), destApk.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            logger.lifecycle("OpenMipo: copied Staging APK -> ${destApk.absolutePath} (${destApk.length() / 1024} KB)")
         }
     }
 }

@@ -37,9 +37,20 @@ Native **Kotlin + Jetpack Compose** Android application (`com.openmipo.hub`, And
 ```bash
 cd android
 
-# Run offline JVM unit tests & build Debug APK
+# Run offline JVM unit tests & build Debug APK (defaults to staging gateway)
 ./build-local.sh --offline :app:testDebugUnitTest :app:assembleDebug
+
+# Build side-by-side Staging APK (com.openmipo.hub.debug.staging -> staging-api.mipohome.com)
+./build-local.sh --offline :app:assembleStaging
+
+# Optional: override debug/staging gateway URL for local mock testing (release stays pinned to prod!)
+./build-local.sh --offline -PmipoCloudBaseUrl=http://<lan-host>:8000 :app:assembleDebug
 ```
+
+### Staging & Local Mock Gateway Notes
+- **Build-type separation**: `release` (`com.openmipo.hub`) is permanently pinned to `https://api.mipohome.com` and ignores `-PmipoCloudBaseUrl`. `debug` (`com.openmipo.hub.debug`) and `staging` (`com.openmipo.hub.debug.staging`) default to `https://staging-api.mipohome.com` so test installs coexist with production without sharing preferences or tokens.
+- **AVD / Staging E2E**: Install `dist/openmipo-hub-staging.apk` (or distribute it via Firebase App Distribution) and verify the active gateway URL under Web Admin `:8080` → Family Alerts (`Gateway: ...`).
+- **WSL2 local mock note**: If running `openmipo-saas` locally inside WSL2 with `MIPO_HOST=0.0.0.0`, use the host LAN IP (or `netsh interface portproxy` / mirrored networking) when passing `-PmipoCloudBaseUrl=http://<lan-host>:8000` so a physical phone on Wi-Fi can reach it.
 
 ## References
 - Engineering Rules: [`../AGENTS.md`](../AGENTS.md) · [`AGENTS.md`](AGENTS.md)

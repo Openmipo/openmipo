@@ -797,6 +797,7 @@
             <label class="field"><span data-i18n="lbl_cloud_backup_email">备用家人邮箱（选填，同步接收与接手通知）</span><input id="cfgCloudBackupEmail" type="email" placeholder="family@example.com" dir="ltr" /></label>
           </div>
           <div id="cloudQuotaInfo" class="inline-tip" style="margin-top:0;"></div>
+          <div id="cloudBaseUrlInfo" style="font-size:0.75rem;color:var(--muted);margin-top:-6px;" dir="ltr"></div>
           <div class="btn-row">
             <button id="btnCloudActivate" class="primary" onclick="registerCloud()" data-i18n="btn_cloud_activate">✉️ 发送激活确认邮件</button>
             <button id="btnCloudRefresh" class="soft-sage" onclick="refreshCloud()" data-i18n="btn_cloud_refresh">✓ 我已点击激活链接，确认状态</button>
@@ -1701,6 +1702,16 @@
           cInfo.classList.remove('hidden');
         } else {
           cInfo.classList.add('hidden');
+        }
+      }
+      const cUrlEl = document.getElementById('cloudBaseUrlInfo');
+      if (cUrlEl) {
+        const activeBase = String(cl.base_url || '').trim();
+        if (activeBase) {
+          cUrlEl.textContent = `Gateway: ${activeBase}`;
+          cUrlEl.classList.remove('hidden');
+        } else {
+          cUrlEl.classList.add('hidden');
         }
       }
       // Hide activation email form & primary button once registered/verified unless user explicitly clicks "Change email"
