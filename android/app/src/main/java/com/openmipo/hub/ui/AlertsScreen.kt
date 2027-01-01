@@ -57,6 +57,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AlertsScreen(
     config: WatcherConfig,
+    cloudQuotaRemaining: Int = config.cloudMonthlyAiRemaining,
     onActivateCloudEmail: suspend (String) -> Pair<Boolean, String>,
     onRefreshCloudStatus: suspend () -> Pair<Boolean, String>,
     onUpgradeCloudPlus: suspend () -> Pair<Boolean, String>,
@@ -298,7 +299,7 @@ fun AlertsScreen(
                                 Text(
                                     text = "✓ " + stringResource(
                                         R.string.easy_email_active,
-                                        config.cloudMonthlyAiRemaining,
+                                        cloudQuotaRemaining,
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
