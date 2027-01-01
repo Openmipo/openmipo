@@ -397,6 +397,12 @@ class SecureConfigStore(context: Context) : ConfigStore {
             .putString(KEY_APP_LANGUAGE, config.appLanguage.trim())
             .putString(KEY_ALERT_LANGUAGE, config.alertLanguage.trim())
             .apply()
+
+        try {
+            DirectBootHeartbeatStore(appContext).syncFrom(config.copy(cloudBaseUrl = persistedCloudBaseUrl))
+        } catch (_: Exception) {
+            // Keep CE config save resilient in headless JVM unit tests / restricted contexts.
+        }
     }
 
     override fun loadLastDigestPeriodKey(): String =

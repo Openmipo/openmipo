@@ -51,6 +51,7 @@ cd android
 - **Build-type separation**: `release` (`com.openmipo.hub`) is permanently pinned to `https://api.mipohome.com` and ignores `-PmipoCloudBaseUrl`. `debug` (`com.openmipo.hub.debug`) and `staging` (`com.openmipo.hub.debug.staging`) default to `https://staging-api.mipohome.com` so test installs coexist with production without sharing preferences or tokens.
 - **AVD / Staging E2E**: Install `dist/openmipo-hub-staging.apk` (or distribute it via Firebase App Distribution) and verify the active gateway URL under Web Admin `:8080` → Family Alerts (`Gateway: ...`).
 - **WSL2 local mock note**: If running `openmipo-saas` locally inside WSL2 with `MIPO_HOST=0.0.0.0`, use the host LAN IP (or `netsh interface portproxy` / mirrored networking) when passing `-PmipoCloudBaseUrl=http://<lan-host>:8000` so a physical phone on Wi-Fi can reach it.
+- **Direct Boot (`LOCKED_BOOT_COMPLETED`)**: Dedicated 24/7 hub phones should disable the lockscreen passcode and auto-update reboots for full unattended recovery. When a PIN lockscreen is kept, `LockedBootReceiver` sends a single `BOOT_RECOVERY_PENDING` heartbeat from minimal DE storage (`cloudBaseUrl`, `cloudDeviceToken`, `language`, `timezone` only — zero RTSP/AI/SQLite secrets).
 
 ## References
 - Engineering Rules: [`../AGENTS.md`](../AGENTS.md) · [`AGENTS.md`](AGENTS.md)

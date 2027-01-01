@@ -78,6 +78,7 @@
     "phone_quick_title": "Phone settings",
     "launcher_active": "Default Home Clock Active — starts automatically on reboot",
     "btn_confirm_launcher": "Confirm as Default Home Clock",
+    "no_lockscreen_tip": "Tip: For automatic recovery after a power outage or reboot, use a dedicated phone with no lockscreen passcode and turn off automatic overnight updates.",
     "language_label": "App & Alert Language",
     "lang_system": "Follow Phone",
     "home_name_label": "Home Name",

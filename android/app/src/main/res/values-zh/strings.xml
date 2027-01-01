@@ -72,6 +72,7 @@
     <string name="phone_quick_title">本机常用设置</string>
     <string name="launcher_active">已设为默认开机大时钟桌面，重启自动守护</string>
     <string name="btn_confirm_launcher">一键确认设为默认大时钟桌面</string>
+    <string name="no_lockscreen_tip">小贴士：想在停电或重启后全自动恢复守护，建议专用旧手机关闭锁屏密码，并关闭系统自动更新重启。</string>
     <string name="language_label">界面与提醒语言</string>
     <string name="lang_system">跟随手机系统</string>
     <string name="home_name_label">家庭名称</string>
