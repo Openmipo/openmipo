@@ -19,22 +19,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -82,15 +75,12 @@ import java.util.Locale
  * - Pure #000000 OLED background with 5-minute pixel shift to prevent burn-in.
  * - Zero technical/status badges on the clock face (thermal/pause/restart live in LAN Web Admin).
  * - Automatic night dimming via ambient light sensor (graceful time-schedule fallback).
- * - Optional red SOS button controlled exclusively from Admin Settings / LAN Web Admin.
- *   When hidden, clock switches smoothly to an optically centered full-screen layout (+18% scale)
- *   in both portrait phones and landscape phones/tablets.
+ * - Full-screen centered clock layout (+18% scale) in portrait phones and landscape phones/tablets.
  * - Hidden exit: long-press top-left corner for 3 seconds (no PIN prompt).
  */
 @Composable
 fun GuardScreen(
     config: WatcherConfig,
-    onTriggerSos: () -> Unit,
     onUnlockAdmin: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -104,23 +94,12 @@ fun GuardScreen(
     var ambientLux by remember { mutableStateOf<Float?>(null) }
 
     var adminHoldProgress by remember { mutableFloatStateOf(0f) }
-    var showSosConfirmDialog by remember { mutableStateOf(false) }
-    var sosHoldProgress by remember { mutableFloatStateOf(0f) }
-    var sosSentBanner by remember { mutableStateOf("") }
 
     // 1s live clock ticker
     LaunchedEffect(Unit) {
         while (isActive) {
             nowMs = System.currentTimeMillis()
             delay(1_000L)
-        }
-    }
-
-    // Clear SOS confirmation banner after 8s
-    LaunchedEffect(sosSentBanner) {
-        if (sosSentBanner.isNotBlank()) {
-            delay(8_000L)
-            sosSentBanner = ""
         }
     }
 
@@ -215,12 +194,8 @@ fun GuardScreen(
     val primaryTextColor = if (isDimmed) Color(0xFFB33939) else Color(0xFFF5F5F5)
     val secondaryTextColor = if (isDimmed) Color(0xFF7D2A2A) else Color(0xFFB0B8C1)
 
-    val showSos = config.showSosButtonOnGuardScreen
-    val scaleMultiplier = if (showSos) 1.0f else 1.18f
+    val scaleMultiplier = 1.18f
 
-    val sosHoldText = stringResource(R.string.clock_sos_hold)
-    val sosTapText = stringResource(R.string.clock_sos_tap)
-    val sosSentText = stringResource(R.string.clock_sos_sent)
     val holdManageText = stringResource(R.string.clock_hold_manage)
 
     BoxWithConstraints(
@@ -235,7 +210,7 @@ fun GuardScreen(
         val periodSp = (if (isLandscape) minDim * 0.080f else minDim * 0.068f) * scaleMultiplier
         val dateSp = (periodSp * 0.56f).coerceAtLeast(15f)
 
-        // Main OLED-shifted clock & optional SOS layout (zero status clutter)
+        // Main OLED-shifted clock layout (zero status clutter)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -245,13 +220,7 @@ fun GuardScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             Box(
-                modifier = if (showSos) {
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                } else {
-                    Modifier.fillMaxWidth()
-                },
+                modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(
@@ -291,89 +260,6 @@ fun GuardScreen(
                         fontSize = dateSp.sp,
                         fontWeight = FontWeight.Normal,
                     )
-                    if (sosSentBanner.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            color = Color(0xFF14532D),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text(
-                                text = sosSentBanner,
-                                color = Color(0xFFDFF5E1),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (showSos) {
-                val sosBg = if (isDimmed) Color(0xFF5C1515) else Color(0xFFC62828)
-                val sosFg = if (isDimmed) Color(0xFFE5A3A3) else Color.White
-                val sosHeight = if (isLandscape) 78.dp else 96.dp
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(if (isLandscape) 0.62f else 0.94f)
-                        .height(sosHeight)
-                        .background(sosBg, RoundedCornerShape(24.dp))
-                        .pointerInput(config.sosHoldToTrigger) {
-                            detectTapGestures(
-                                onTap = {
-                                    if (!config.sosHoldToTrigger) {
-                                        showSosConfirmDialog = true
-                                    }
-                                },
-                                onPress = {
-                                    if (config.sosHoldToTrigger) {
-                                        val holdJob = scope.launch {
-                                            val start = System.currentTimeMillis()
-                                            val durationMs = 1500L
-                                            while (isActive) {
-                                                val p = ((System.currentTimeMillis() - start).toFloat() / durationMs).coerceIn(0f, 1f)
-                                                sosHoldProgress = p
-                                                if (p >= 1f) {
-                                                    onTriggerSos()
-                                                    sosSentBanner = sosSentText
-                                                    sosHoldProgress = 0f
-                                                    break
-                                                }
-                                                delay(32L)
-                                            }
-                                        }
-                                        tryAwaitRelease()
-                                        holdJob.cancel()
-                                        sosHoldProgress = 0f
-                                    }
-                                },
-                            )
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    ) {
-                        Text(
-                            text = if (config.sosHoldToTrigger) sosHoldText else sosTapText,
-                            color = sosFg,
-                            fontSize = if (isLandscape) 20.sp else 22.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                        )
-                        if (sosHoldProgress > 0f) {
-                            LinearProgressIndicator(
-                                progress = { sosHoldProgress },
-                                color = Color.White,
-                                trackColor = Color.White.copy(alpha = 0.25f),
-                                modifier = Modifier
-                                    .fillMaxWidth(0.75f)
-                                    .height(5.dp),
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -463,32 +349,4 @@ fun GuardScreen(
         }
     }
 
-    if (showSosConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showSosConfirmDialog = false },
-            title = { Text(if (isChinese) "确认发送求助？" else "Send SOS Alert?") },
-            text = {
-                Text(
-                    if (isChinese) "将立即通知家人（跳过等待和核实）。" else "This will immediately send an urgent Pushover alert to your family.",
-                )
-            },
-            confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
-                    onClick = {
-                        showSosConfirmDialog = false
-                        onTriggerSos()
-                        sosSentBanner = if (isChinese) "求助信号已发出" else "SOS Alert Sent to Family"
-                    },
-                ) {
-                    Text(if (isChinese) "立即发送" else "Send Help Now")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showSosConfirmDialog = false }) {
-                    Text(if (isChinese) "取消" else "Cancel")
-                }
-            },
-        )
-    }
 }

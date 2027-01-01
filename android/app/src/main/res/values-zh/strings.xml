@@ -72,14 +72,10 @@
     <string name="phone_quick_title">本机常用设置</string>
     <string name="launcher_active">已设为默认开机大时钟桌面，重启自动守护</string>
     <string name="btn_confirm_launcher">一键确认设为默认大时钟桌面</string>
-    <string name="toggle_sos">大时钟界面显示 SOS 求助按钮</string>
     <string name="language_label">界面与提醒语言</string>
     <string name="lang_system">跟随手机系统</string>
     <string name="home_name_label">家庭名称</string>
     <string name="btn_save">保存</string>
-    <string name="clock_sos_hold">按住 1.5 秒 · 呼叫家人帮忙</string>
-    <string name="clock_sos_tap">点击 · 呼叫家人帮忙</string>
-    <string name="clock_sos_sent">已通知家人，请安心等待</string>
     <string name="period_morning">上午</string>
     <string name="period_afternoon">下午</string>
     <string name="period_evening">晚上</string>

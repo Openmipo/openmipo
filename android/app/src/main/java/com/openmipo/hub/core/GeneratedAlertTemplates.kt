@@ -19,8 +19,6 @@ internal object GeneratedAlertTemplates {
             fallFailOpenBody = "毛毛在{room}发现家人停留地面超过 10 秒。刚才自动照片复核一时没连上，为确保家人安全，我们直接把这 3 张照片发给您亲自确认。",
             fallDirectTitle = "毛毛提醒 · 请看看{home}（{room}）",
             fallDirectBody = "毛毛在{room}发现家人停留地面超过 10 秒，请查看附带的 3 张照片并确认一下家人是否安好。",
-            manualSosTitle = "紧急求助 · {home}按下了求助按钮",
-            manualSosBody = "{home}的家人刚刚在大时钟界面按下了求助按钮，请立刻打电话或上门看看情况！",
         )
         else -> AlertCopyTemplates(
             fallConfirmedTitle = "Mipo Alert — {home} ({room})",
@@ -31,8 +29,6 @@ internal object GeneratedAlertTemplates {
             fallFailOpenBody = "Mipo noticed someone stayed down in {room}. Automatic photo review couldn't connect in time, so we sent these 3 photos right away to keep your family safe.",
             fallDirectTitle = "Mipo Alert — {home} ({room})",
             fallDirectBody = "Mipo noticed someone stayed down in {room}. Please review the 3 attached photos and check in.",
-            manualSosTitle = "URGENT HELP — {home} Pressed SOS",
-            manualSosBody = "Someone at {home} pressed the help button on the clock screen. Please call or check in right away.",
         )
     }
 }

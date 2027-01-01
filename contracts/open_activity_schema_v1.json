@@ -246,7 +246,6 @@
             "type": "string",
             "enum": [
               "VISION_DWELL",
-              "MANUAL_SOS",
               "FALL_RADAR",
               "BED_EXIT_TIMEOUT",
               "MORNING_INACTIVITY",

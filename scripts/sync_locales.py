@@ -80,8 +80,6 @@ ALERT_FIELDS = [
     "fallFailOpenBody",
     "fallDirectTitle",
     "fallDirectBody",
-    "manualSosTitle",
-    "manualSosBody",
 ]
 
 

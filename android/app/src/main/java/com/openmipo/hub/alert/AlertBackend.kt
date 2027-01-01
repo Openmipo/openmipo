@@ -14,7 +14,6 @@ import com.openmipo.hub.core.LocalizedAlertTemplates
 import com.openmipo.hub.core.MipoRulesConfig
 import com.openmipo.hub.core.OpenAiResponseParser
 import com.openmipo.hub.core.SlotAChoice
-import com.openmipo.hub.core.TriggerSource
 import com.openmipo.hub.core.WatcherConfig
 import com.openmipo.hub.storage.FalsePositiveStore
 import com.openmipo.hub.storage.MipoLocalDatabase
@@ -323,11 +322,6 @@ class SelfManagedBackend(
 
         // 5. Render warm, plain-language caregiver copy in the household's chosen language
         val formatted = when {
-            input.triggerSource == TriggerSource.MANUAL_SOS -> AlertMessageFormatter.formatManualSos(
-                templates = effectiveTemplates,
-                home = config.deviceId,
-                room = input.room,
-            )
             verdict == AiVerdict.CONFIRMED_SUSPECTED_FALL -> AlertMessageFormatter.formatAiConfirmed(
                 templates = effectiveTemplates,
                 home = config.deviceId,

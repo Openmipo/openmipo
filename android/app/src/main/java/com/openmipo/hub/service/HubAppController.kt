@@ -3,24 +3,14 @@ package com.openmipo.hub.service
 import android.content.Context
 import com.openmipo.hub.BuildConfig
 import com.openmipo.hub.R
-import com.openmipo.hub.alert.AlertBackendFactory
-import com.openmipo.hub.alert.OpenAiVisionVerifier
-import com.openmipo.hub.alert.PushoverClient
-import com.openmipo.hub.alert.PushoverEscalator
 import com.openmipo.hub.cloud.MipoCloudClient
-import com.openmipo.hub.core.AlertEventInput
 import com.openmipo.hub.core.BackendMode
 import com.openmipo.hub.core.EmailValidator
 import com.openmipo.hub.core.TriggerSource
 import com.openmipo.hub.core.WatcherConfig
 import com.openmipo.hub.server.WebAdminServerHost
-import com.openmipo.hub.storage.FalsePositiveStore
-import com.openmipo.hub.storage.MipoLocalDatabase
-import com.openmipo.hub.storage.PromptConfigRepository
-import com.openmipo.hub.storage.RulesConfigRepository
 import com.openmipo.hub.storage.SecureConfigStore
 import com.openmipo.hub.vision.CanvasCollageRenderer
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
@@ -68,62 +58,6 @@ object HubAppController {
 
     fun localQrLoginUrl(forceRotate: Boolean = false): String =
         WebAdminServerHost.localQrLoginUrl(forceRotate = forceRotate)
-
-    suspend fun dispatchManualSos(
-        context: Context,
-        escalationScope: CoroutineScope,
-        config: WatcherConfig,
-    ) = withContext(Dispatchers.IO) {
-        val appCtx = context.applicationContext
-        val store = SecureConfigStore(appCtx)
-        val latestCfg = store.loadConfig()
-        val nowDate = Date()
-        val tsIso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).format(nowDate)
-        val eventId = "sos_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}"
-        val db = MipoLocalDatabase.getInstance(appCtx)
-        val fpStore = FalsePositiveStore(appCtx)
-        val rules = RulesConfigRepository(appCtx).load()
-        val backend = AlertBackendFactory.create(
-            config = latestCfg,
-            db = db,
-            falsePositiveStore = fpStore,
-            verifier = OpenAiVisionVerifier(systemPromptProvider = { PromptConfigRepository(appCtx).load() }),
-            escalator = PushoverEscalator(PushoverClient(), db),
-            escalationScope = escalationScope,
-            rules = rules,
-            cloudClient = cloudClient,
-            onCloudQuotaUpdated = { aiRem, voiceRem, tier ->
-                val updated = store.loadConfig().copy(
-                    cloudTier = tier,
-                    cloudMonthlyAiRemaining = aiRem,
-                    cloudMonthlyVoiceRemaining = voiceRem,
-                )
-                store.saveConfig(updated)
-                WatcherState.update {
-                    it.copy(cloudTier = tier, cloudQuotaRemaining = aiRem)
-                }
-            },
-        )
-        val outcome = backend.dispatchAlert(
-            input = AlertEventInput(
-                eventId = eventId,
-                timestampIso = tsIso,
-                triggerSource = TriggerSource.MANUAL_SOS,
-                room = config.deviceId,
-                cues = listOf("MANUAL_SOS"),
-                collageJpeg = null,
-                skipAiVerification = true,
-            ),
-            config = latestCfg,
-        )
-        WatcherState.appendLog("[SOS] ${outcome.summary}")
-        WatcherState.update {
-            it.copy(
-                lastAlertSummary = outcome.summary,
-                journalRevision = it.journalRevision + 1,
-            )
-        }
-    }
 
     /**
      * Activates Cloud Free (`https://api.mipohome.com/v1/register`) by sending a verification link

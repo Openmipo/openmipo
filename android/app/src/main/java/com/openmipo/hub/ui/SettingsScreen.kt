@@ -30,7 +30,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,7 +68,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Settings — QR handoff to the LAN Web Admin (:8080) plus essential phone settings
- * (default Home clock app, home name, SOS visibility, app language, permissions).
+ * (default Home clock app, home name, app language, permissions).
  */
 
 @Composable
@@ -271,7 +270,7 @@ fun SettingsScreen(
             }
         }
 
-        // Essential Local Phone Settings (Launcher, Home Name, Companion Clock SOS, Dropdown Language)
+        // Essential Local Phone Settings (Launcher, Home Name, Dropdown Language)
         MipoCard(
             shape = RoundedCornerShape(28.dp),
             modifier = Modifier.fillMaxWidth(),
@@ -349,24 +348,6 @@ fun SettingsScreen(
                     ) {
                         Text(stringResource(R.string.btn_save))
                     }
-                }
-
-                // Companion Clock SOS toggle (retained on both phone and Web Admin)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.toggle_sos),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MipoPalette.InkPrimary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = config.showSosButtonOnGuardScreen,
-                        onCheckedChange = { onSaveConfig(config.copy(showSosButtonOnGuardScreen = it)) },
-                    )
                 }
 
                 HorizontalDivider(color = MipoPalette.CardBorder)

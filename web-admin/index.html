@@ -900,12 +900,12 @@
 
     <!-- ===== TAB 4: SETTINGS — HOME, CLOCK, SUMMARY & ACCESS ===== -->
     <section id="tab-settings" class="tab-panel hidden">
-        <!-- Right: Home Name, Language, Companion Clock (SOS + Night Dim), Summary & PIN -->
+        <!-- Right: Home Name, Language, Companion Clock (Night Dim), Summary & PIN -->
         <div class="card form-stack">
           <div class="card-head" style="margin-bottom:0;">
             <div>
               <h3 class="card-title">🏡 <span data-i18n="sec_home_title">家庭名称、语言、大时钟与简报</span></h3>
-              <p class="card-sub" data-i18n="sec_home_desc">自定义家庭名称、App 与告警语言、大时钟 SOS / 夜间暗屏、平安简报与访问码。</p>
+              <p class="card-sub" data-i18n="sec_home_desc">自定义家庭名称、App 与告警语言、夜间暗屏、平安简报与访问码。</p>
             </div>
             <button id="btnSampleDigest" class="sm hidden" onclick="runTest('/api/test/digest')" data-i18n="btn_test_digest">📊 发送示例平安简报</button>
           </div>
@@ -931,18 +931,6 @@
                 <option value="">Same as App / 与界面一致</option>
                 <option value="zh">简体中文</option>
                 <option value="en">English</option>
-              </select>
-            </label>
-            <label class="field"><span data-i18n="lbl_sos">大时钟界面显示 SOS 求助键</span>
-              <select id="cfgSos">
-                <option value="true">显示 / Shown</option>
-                <option value="false">隐藏（大时钟居中） / Hidden</option>
-              </select>
-            </label>
-            <label class="field"><span data-i18n="lbl_sos_hold">SOS 需长按 1.5 秒防误触</span>
-              <select id="cfgSosHold">
-                <option value="true">长按 1.5s / Hold 1.5s</option>
-                <option value="false">点击确认 / Tap + Confirm</option>
               </select>
             </label>
             <label class="field"><span data-i18n="lbl_night_start">夜间微光护眼开始（0–23 时）</span><input id="cfgNightStart" type="number" min="0" max="23" dir="ltr" /></label>
@@ -1080,12 +1068,11 @@
             "opt_ai_skip": "跳过本次提醒",
             "ai_fallback_tip": "💡 提示：如果您的自带模型暂时连不上或欠费，选择「直接发送提醒」可避免漏报。",
             "sec_home_title": "家庭名称、语言、大时钟与简报",
-            "sec_home_desc": "自定义家庭名称、App 与告警语言、大时钟 SOS / 夜间暗屏、平安简报与访问码。",
+            "sec_home_desc": "自定义家庭名称、App 与告警语言、夜间暗屏、平安简报与访问码。",
             "btn_test_digest": "📊 发送示例平安简报",
             "lbl_home_name": "家庭名称",
             "lbl_app_lang": "App 与时钟语言",
             "lbl_alert_lang": "家人告警与 AI 回复语言",
-            "lbl_sos": "大时钟界面显示 SOS 求助键",
             "lbl_digest": "平安简报周期",
             "lbl_new_pin": "修改 6 位访问码（留空不变）",
             "sec_hb_title": "第三方心跳检测（可选，自由接入）",
@@ -1130,7 +1117,6 @@
             "maint_infer": "毛毛推理耗时",
             "maint_frames": "已处理 / 静止跳帧",
             "src_no_stream": "当前暂无在线画面源（开启守护后将在此列出每个摄像头）",
-            "pipe_sos": "🆘 手动按下 SOS",
             "pipe_mipo_fall": "✅ 毛毛发现疑似跌倒",
             "pipe_ai_confirmed": "✅ 云端 AI 判定：真跌倒",
             "pipe_ai_false": "❌ 云端 AI 判定：非跌倒",
@@ -1169,7 +1155,6 @@
             "toast_testing": "正在执行测试...",
             "confirm_clear_events": "确定清空全部历史事件记录与截图吗？",
             "zones_skeleton_tip": "✓ 17 点人体骨骼默认常开：无需额外开关，打开画面即可确认头部、髋部与脚踝都在镜头内。",
-            "lbl_sos_hold": "SOS 需长按 1.5 秒防误触",
             "lbl_night_start": "夜间微光护眼开始（0–23 时）",
             "lbl_night_end": "夜间微光护眼结束（0–23 时）",
             "prompt_rules_title": "AI 提示词 (verify_system.txt) & 姿态规则 (YAML)",
@@ -1190,7 +1175,6 @@
             "po_badge_on": "✓ 已启用",
             "po_badge_off": "○ 未配置",
             "pipe_mipo_desc": "停留地面满 10s，截取竖排关键三帧",
-            "pipe_sos_desc": "大时钟界面按下求助按钮",
             "mode_switch_title": "家人提醒方式",
             "mode_switch_desc": "云端模式只需填邮箱即可使用；直连模式用你自己的 AI 与提醒服务，不会向 Mipo Cloud 发送任何数据。",
             "mode_btn_cloud": "☁️ 云端模式",
@@ -1265,12 +1249,11 @@
             "opt_ai_skip": "Skip this alert",
             "ai_fallback_tip": "💡 Tip: Choosing \"Send family alert directly\" prevents missed emergencies if your own API key runs out of credit.",
             "sec_home_title": "Home Name, Language, Clock Screen & Summary",
-            "sec_home_desc": "Customize home name, app & alert language, clock screen SOS / night dimming, all-clear summary, and browser PIN.",
+            "sec_home_desc": "Customize home name, app & alert language, night dimming, all-clear summary, and browser PIN.",
             "btn_test_digest": "📊 Send Sample Summary",
             "lbl_home_name": "Home Name",
             "lbl_app_lang": "App & Clock Language",
             "lbl_alert_lang": "Family Alert & AI Reply Language",
-            "lbl_sos": "Show SOS Button on Clock Screen",
             "lbl_digest": "Peace Summary Schedule",
             "lbl_new_pin": "Change 6-Digit Browser Code (optional)",
             "sec_hb_title": "External Heartbeat Watchdog (Optional)",
@@ -1315,7 +1298,6 @@
             "maint_infer": "Local Inference",
             "maint_frames": "Processed / Skipped",
             "src_no_stream": "No active camera stream yet (enable a camera on the Hub phone)",
-            "pipe_sos": "🆘 Manual SOS",
             "pipe_mipo_fall": "✅ Mipo Spotted Possible Fall",
             "pipe_ai_confirmed": "✅ Cloud AI Confirmed Fall",
             "pipe_ai_false": "❌ Cloud AI Says Not a Fall",
@@ -1354,7 +1336,6 @@
             "toast_testing": "Running test...",
             "confirm_clear_events": "Delete all historical events and thumbnails?",
             "zones_skeleton_tip": "✓ 17-point skeleton stays ON by default — confirm head, hips, and ankles stay visible with zero extra toggles.",
-            "lbl_sos_hold": "Require 1.5s Hold to Trigger SOS",
             "lbl_night_start": "Night Dim Start Hour (0–23)",
             "lbl_night_end": "Night Dim End Hour (0–23)",
             "prompt_rules_title": "Cloud AI Prompt (verify_system.txt) & Pose Rules (YAML)",
@@ -1375,7 +1356,6 @@
             "po_badge_on": "✓ Active",
             "po_badge_off": "○ Not Set",
             "pipe_mipo_desc": "Remained down 10s · Captured vertical 3-frame sequence",
-            "pipe_sos_desc": "Clock screen SOS button pressed",
             "mode_switch_title": "Alert Mode",
             "mode_switch_desc": "Cloud Mode only needs your email. Direct uses your own AI and alert services and sends nothing to Mipo Cloud.",
             "mode_btn_cloud": "☁️ Cloud Mode",
@@ -1932,8 +1912,6 @@
       document.getElementById('cfgHomeName').value = c.home_name || 'My Home';
       document.getElementById('cfgAppLang').value = c.app_language || '';
       document.getElementById('cfgAlertLang').value = c.alert_language || '';
-      document.getElementById('cfgSos').value = String(c.show_sos_button_on_guard_screen !== false);
-      document.getElementById('cfgSosHold').value = String(c.sos_hold_to_trigger !== false);
       document.getElementById('cfgNightStart').value = parseInt(String(c.night_dim_start || '21').split(':')[0], 10);
       document.getElementById('cfgNightEnd').value = parseInt(String(c.night_dim_end || '7').split(':')[0], 10);
       const sm = c.self_managed || {};
@@ -1974,8 +1952,6 @@
         backend_mode: currentBackendMode,
         app_language: document.getElementById('cfgAppLang').value,
         alert_language: document.getElementById('cfgAlertLang').value,
-        show_sos_button_on_guard_screen: document.getElementById('cfgSos').value === 'true',
-        sos_hold_to_trigger: document.getElementById('cfgSosHold').value === 'true',
         night_dim_start: String(ns).padStart(2, '0') + ':00',
         night_dim_end: String(ne).padStart(2, '0') + ':00',
         exclusion_zones: zones,
@@ -2014,9 +1990,7 @@
       const res = ev.resolution || '';
       const confPct = typeof ev.ai_confidence === 'number' ? ` (${Math.round(ev.ai_confidence * 100)}%)` : '';
 
-      const s1 = trigger === 'MANUAL_SOS'
-        ? { cls: 'alert', title: t('pipe_sos'), desc: t('pipe_sos_desc') }
-        : { cls: 'warn', title: t('pipe_mipo_fall'), desc: t('pipe_mipo_desc') };
+      const s1 = { cls: 'warn', title: t('pipe_mipo_fall'), desc: t('pipe_mipo_desc') };
 
       let s2;
       if (verdict === 'CONFIRMED_SUSPECTED_FALL' || verdict === 'CONFIRMED_FALL') {

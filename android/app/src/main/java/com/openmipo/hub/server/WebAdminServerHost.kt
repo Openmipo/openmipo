@@ -377,8 +377,6 @@ private class AndroidWebAdminHandler(
             put("use_built_in_camera", cfg.useBuiltInCamera)
             put("rtsp_url_masked", UrlMasker.mask(cfg.rtspUrl))
             put("has_rtsp_url", cfg.rtspUrl.isNotBlank())
-            put("show_sos_button_on_guard_screen", cfg.showSosButtonOnGuardScreen)
-            put("sos_hold_to_trigger", cfg.sosHoldToTrigger)
             put("app_language", cfg.appLanguage)
             put("alert_language", cfg.alertLanguage)
             put("night_dim_start", String.format("%02d:00", cfg.nightDimStartHour))
@@ -461,12 +459,6 @@ private class AndroidWebAdminHandler(
                     useBuiltInCamera = useCam,
                     videoSource = if (useCam) VideoSourceType.BUILT_IN_CAMERA else VideoSourceType.RTSP,
                 )
-            }
-            if (obj.has("show_sos_button_on_guard_screen")) {
-                cfg = cfg.copy(showSosButtonOnGuardScreen = obj.optBoolean("show_sos_button_on_guard_screen", true))
-            }
-            if (obj.has("sos_hold_to_trigger")) {
-                cfg = cfg.copy(sosHoldToTrigger = obj.optBoolean("sos_hold_to_trigger", true))
             }
             if (obj.has("app_language") && !obj.isNull("app_language")) {
                 cfg = cfg.copy(appLanguage = obj.optString("app_language", "").trim().take(8))
@@ -573,7 +565,7 @@ private class AndroidWebAdminHandler(
 
             cfg = cfg.enforceCameraSourcePolicy()
             store.saveConfig(cfg)
-            MipoLog.i("WebAdmin updated config (zones=${cfg.exclusionZones.size}, sos=${cfg.showSosButtonOnGuardScreen})")
+            MipoLog.i("WebAdmin updated config (zones=${cfg.exclusionZones.size})")
             if (WatcherState.state.value.isRunning) {
                 EdgeWatcherService.restart(context)
             }

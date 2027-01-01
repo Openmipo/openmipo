@@ -72,14 +72,10 @@
     <string name="phone_quick_title">Phone settings</string>
     <string name="launcher_active">Default Home Clock Active — starts automatically on reboot</string>
     <string name="btn_confirm_launcher">Confirm as Default Home Clock</string>
-    <string name="toggle_sos">Show SOS button on clock screen</string>
     <string name="language_label">App &amp; Alert Language</string>
     <string name="lang_system">Follow Phone</string>
     <string name="home_name_label">Home Name</string>
     <string name="btn_save">Save</string>
-    <string name="clock_sos_hold">HOLD 1.5s · NEED HELP (SOS)</string>
-    <string name="clock_sos_tap">TAP · NEED HELP (SOS)</string>
-    <string name="clock_sos_sent">HELP ALERT SENT</string>
     <string name="period_morning">Morning</string>
     <string name="period_afternoon">Afternoon</string>
     <string name="period_evening">Evening</string>
