@@ -329,9 +329,8 @@ object HubAppController {
             baseUrl = current.cloudBaseUrl,
             deviceToken = current.cloudDeviceToken,
         )
-        if (!res.ok) {
+        if (!res.ok && res.httpStatus != 401) {
             val message = when {
-                res.httpStatus == 401 -> appCtx.getString(R.string.cloud_delete_account_unauthorized)
                 res.httpStatus == 403 || res.errorCode == "EMAIL_VERIFICATION_PENDING" ->
                     appCtx.getString(R.string.cloud_delete_account_unverified)
                 res.httpStatus == 0 -> appCtx.getString(R.string.cloud_delete_account_network)
@@ -367,9 +366,14 @@ object HubAppController {
         if (WatcherState.state.value.isRunning) {
             EdgeWatcherService.restart(appCtx)
         }
+        val successMsg = if (res.httpStatus == 401) {
+            appCtx.getString(R.string.cloud_delete_account_unauthorized)
+        } else {
+            appCtx.getString(R.string.cloud_delete_account_success)
+        }
         return CloudActionOutcome(
             ok = true,
-            message = appCtx.getString(R.string.cloud_delete_account_success),
+            message = successMsg,
             updatedConfig = cleared,
         )
     }

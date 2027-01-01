@@ -18,6 +18,7 @@ import com.openmipo.hub.core.SensitivityPreset
 import com.openmipo.hub.core.VerificationOrder
 import com.openmipo.hub.core.VideoSourceType
 import com.openmipo.hub.core.WatcherConfig
+import com.openmipo.hub.util.MipoLog
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -198,6 +199,10 @@ class SecureConfigStore(context: Context) : ConfigStore {
             urlExplicitlyOverridden = BuildConfig.CLOUD_URL_OVERRIDDEN,
             savedUrl = rawCloudBaseUrl,
         )
+        val cloudGatewayChanged = CloudEndpointPolicy.shouldInvalidateTokenOnGatewaySwitch(
+            savedUrl = rawCloudBaseUrl,
+            effectiveUrl = migratedCloudBaseUrl,
+        )
 
         val rawCloudTier = plainPrefs.getString(KEY_CLOUD_TIER, WatcherConfig.DEFAULT_CLOUD_TIER)
             .orEmpty()
@@ -278,17 +283,17 @@ class SecureConfigStore(context: Context) : ConfigStore {
             nightDimEndHour = plainPrefs.getInt(KEY_NIGHT_DIM_END, WatcherConfig.DEFAULT_NIGHT_DIM_END_HOUR).coerceIn(0, 23),
             adminPin = savedAdminPin,
             cloudBaseUrl = migratedCloudBaseUrl,
-            cloudEmail = savedCloudEmail,
-            cloudBackupEmail = plainPrefs.getString(KEY_CLOUD_BACKUP_EMAIL, "").orEmpty(),
-            cloudDeviceId = plainPrefs.getString(KEY_CLOUD_DEVICE_ID, "").orEmpty(),
-            cloudDeviceToken = savedCloudToken,
-            cloudEmailVerified = plainPrefs.getBoolean(KEY_CLOUD_EMAIL_VERIFIED, false),
-            cloudPhone = plainPrefs.getString(KEY_CLOUD_PHONE, "").orEmpty(),
-            cloudPhoneVerified = plainPrefs.getBoolean(KEY_CLOUD_PHONE_VERIFIED, false),
-            cloudTier = migratedCloudTier,
-            cloudActiveDays = plainPrefs.getInt(KEY_CLOUD_ACTIVE_DAYS, 0).coerceAtLeast(0),
-            cloudMonthlyAiRemaining = plainPrefs.getInt(KEY_CLOUD_AI_REMAINING, 20).coerceAtLeast(0),
-            cloudMonthlyVoiceRemaining = plainPrefs.getInt(KEY_CLOUD_VOICE_REMAINING, 0).coerceAtLeast(0),
+            cloudEmail = if (cloudGatewayChanged) "" else savedCloudEmail,
+            cloudBackupEmail = if (cloudGatewayChanged) "" else plainPrefs.getString(KEY_CLOUD_BACKUP_EMAIL, "").orEmpty(),
+            cloudDeviceId = if (cloudGatewayChanged) "" else plainPrefs.getString(KEY_CLOUD_DEVICE_ID, "").orEmpty(),
+            cloudDeviceToken = if (cloudGatewayChanged) "" else savedCloudToken,
+            cloudEmailVerified = if (cloudGatewayChanged) false else plainPrefs.getBoolean(KEY_CLOUD_EMAIL_VERIFIED, false),
+            cloudPhone = if (cloudGatewayChanged) "" else plainPrefs.getString(KEY_CLOUD_PHONE, "").orEmpty(),
+            cloudPhoneVerified = if (cloudGatewayChanged) false else plainPrefs.getBoolean(KEY_CLOUD_PHONE_VERIFIED, false),
+            cloudTier = if (cloudGatewayChanged) WatcherConfig.DEFAULT_CLOUD_TIER else migratedCloudTier,
+            cloudActiveDays = if (cloudGatewayChanged) 0 else plainPrefs.getInt(KEY_CLOUD_ACTIVE_DAYS, 0).coerceAtLeast(0),
+            cloudMonthlyAiRemaining = if (cloudGatewayChanged) 20 else plainPrefs.getInt(KEY_CLOUD_AI_REMAINING, 20).coerceAtLeast(0),
+            cloudMonthlyVoiceRemaining = if (cloudGatewayChanged) 0 else plainPrefs.getInt(KEY_CLOUD_VOICE_REMAINING, 0).coerceAtLeast(0),
             customTwilioAccountSid = savedTwilioSid,
             customTwilioAuthToken = secretPrefs.getString(KEY_CUSTOM_TWILIO_TOKEN, "").orEmpty(),
             customTwilioFromNumber = plainPrefs.getString(KEY_CUSTOM_TWILIO_FROM, "").orEmpty(),
@@ -302,7 +307,10 @@ class SecureConfigStore(context: Context) : ConfigStore {
         // External LAN RTSP cameras own the guard pipeline; the built-in lens is a
         // no-external-camera trial / short-term fallback and is corrected in preferences.
         val normalized = loaded.enforceCameraSourcePolicy()
-        if (needsSchemaBump || normalized != loaded) {
+        if (cloudGatewayChanged) {
+            MipoLog.w("Cloud gateway changed; cleared stale cloud sign-in (local data preserved).")
+        }
+        if (needsSchemaBump || cloudGatewayChanged || normalized != loaded) {
             saveConfig(normalized)
         }
         return normalized

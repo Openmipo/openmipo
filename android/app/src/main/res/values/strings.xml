@@ -108,8 +108,8 @@
     <string name="mode_switch_cloud_title">Switch to Cloud Mode?</string>
     <string name="btn_switch_to_direct">Switch to Direct</string>
     <string name="btn_switch_to_cloud">Switch to Cloud</string>
-    <string name="btn_change_email">Change email</string>
-    <string name="btn_resend_change_email">Resend / Change email</string>
+    <string name="btn_change_email">Switch email</string>
+    <string name="btn_resend_change_email">Resend / Switch email</string>
     <string name="local_no_channel_warning">⚠️ No alerts active — your family will NOT be notified if someone falls!</string>
     <string name="btn_switch_back_cloud_free">☁️ Switch back to Cloud Free</string>
     <string name="cloud_pill_pending">Pending</string>
@@ -124,13 +124,14 @@
     <string name="perm_enable">Enable</string>
     <string name="home_name_saved">✓ Saved: %1$s</string>
     <string name="alerts_page_title">Family Alerts</string>
-    <string name="cloud_delete_account_btn">Delete cloud account</string>
-    <string name="cloud_delete_account_title">Delete Cloud Account?</string>
-    <string name="cloud_delete_account_body">This will permanently delete your Mipo Home cloud account and erase pending alerts, saved settings, and any Cloud Plus backup. This cannot be undone. Your local hub settings stay on this phone.</string>
-    <string name="cloud_delete_account_confirm">Yes, Delete Cloud Account</string>
-    <string name="cloud_delete_account_success">Your cloud account and data have been permanently deleted.</string>
-    <string name="cloud_delete_account_unauthorized">This phone\'s cloud sign-in is no longer valid. Please refresh your status or activate Cloud Free again.</string>
-    <string name="cloud_delete_account_unverified">Please confirm your email link first, then delete your cloud account.</string>
+    <string name="cloud_delete_account_btn">Delete account &amp; data</string>
+    <string name="cloud_delete_account_title">Delete your account and data?</string>
+    <string name="cloud_delete_account_body">This will permanently delete your Mipo Home account and erase all cloud data (pending alerts, saved settings, and any Cloud Plus backup). This cannot be undone. Your local settings on this phone will stay untouched.</string>
+    <string name="cloud_delete_account_confirm">Delete permanently</string>
+    <string name="cloud_delete_account_keep">Keep account</string>
+    <string name="cloud_delete_account_success">Your account and all cloud data have been permanently deleted.</string>
+    <string name="cloud_delete_account_unauthorized">This phone\'s cloud sign-in was no longer valid, so it has been cleared from this phone. You can sign in again anytime.</string>
+    <string name="cloud_delete_account_unverified">Please confirm your email link first, then delete your account.</string>
     <string name="cloud_delete_account_network">Mipo could not reach Cloud service. Please check Wi-Fi and try again.</string>
-    <string name="cloud_delete_account_failed">Cloud account could not be deleted right now. Please try again.</string>
+    <string name="cloud_delete_account_failed">Account could not be deleted right now. Please try again.</string>
 </resources>
