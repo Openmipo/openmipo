@@ -324,6 +324,11 @@ fun SettingsScreen(
                         )
                     }
                 }
+                Text(
+                    text = stringResource(R.string.no_lockscreen_tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MipoPalette.InkMuted,
+                )
 
                 // Home Name (retained on both phone and Web Admin)
                 Row(
