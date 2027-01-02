@@ -6,6 +6,7 @@ import com.openmipo.hub.R
 import com.openmipo.hub.cloud.MipoCloudClient
 import com.openmipo.hub.core.BackendMode
 import com.openmipo.hub.core.EmailValidator
+import com.openmipo.hub.core.PublicPlansSnapshot
 import com.openmipo.hub.core.TriggerSource
 import com.openmipo.hub.core.WatcherConfig
 import com.openmipo.hub.server.WebAdminServerHost
@@ -33,6 +34,36 @@ data class CloudActionOutcome(
 object HubAppController {
 
     private val cloudClient = MipoCloudClient()
+    @Volatile
+    private var cachedPlansBaseUrl: String = ""
+    @Volatile
+    private var cachedPlansLoadedAtMs: Long = 0L
+    @Volatile
+    private var cachedPlans: PublicPlansSnapshot? = null
+    private const val PLANS_CACHE_TTL_MS = 5L * 60L * 1000L
+
+    fun fetchPublicPlansBlocking(context: Context, forceRefresh: Boolean = false): PublicPlansSnapshot? {
+        val cfg = SecureConfigStore(context.applicationContext).loadConfig()
+        if (!cfg.isCloudModeSelected()) return null
+        val baseUrl = cfg.cloudBaseUrl.trim()
+        if (baseUrl.isBlank()) return null
+        val now = System.currentTimeMillis()
+        val cached = cachedPlans
+        if (!forceRefresh && cached != null && cachedPlansBaseUrl == baseUrl && (now - cachedPlansLoadedAtMs) < PLANS_CACHE_TTL_MS) {
+            return cached
+        }
+        val fresh = cloudClient.fetchPublicPlans(baseUrl)
+        if (fresh != null) {
+            cachedPlans = fresh
+            cachedPlansBaseUrl = baseUrl
+            cachedPlansLoadedAtMs = now
+            return fresh
+        }
+        return if (cachedPlansBaseUrl == baseUrl) cached else null
+    }
+
+    suspend fun fetchPublicPlans(context: Context, forceRefresh: Boolean = false): PublicPlansSnapshot? =
+        withContext(Dispatchers.IO) { fetchPublicPlansBlocking(context, forceRefresh) }
 
     fun initOnAppCreate(context: Context) {
         val appCtx = context.applicationContext

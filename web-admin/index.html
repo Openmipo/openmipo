@@ -853,7 +853,7 @@
         <!-- Mode 1: Cloud Mode (Cloud Free / Cloud Plus) -->
         <div id="cloudModeCard" class="card sage-accent form-stack">
           <div class="card-head" style="margin-bottom:0;">
-            <span class="status-chip rec" data-i18n="cloud_free_badge">☁️ Cloud Free · 云端 AI 照片复核（按 UTC 自然月重置）</span>
+            <span id="cloudFreeBadge" class="status-chip rec" data-i18n="cloud_free_badge">☁️ Cloud Free · 云端 AI 照片复核（按 UTC 自然月重置）</span>
             <span id="cloudStatusBadge" class="status-chip paused">○</span>
           </div>
           <div>
@@ -882,7 +882,8 @@
               <h3 class="card-title" style="font-size:0.92rem;color:var(--blue-ink);" data-i18n="cloud_plus_card_title">✨ Cloud Plus 升级</h3>
               <button class="sm soft-blue" onclick="upgradeCloudPlus()" data-i18n="btn_cloud_upgrade">✨ 了解 / 升级 Cloud Plus</button>
             </div>
-            <p class="card-sub" style="color:var(--blue-ink);opacity:0.88;margin-top:0;" data-i18n="cloud_plus_card_desc">
+            <div id="cloudPromoPill" class="status-chip rec hidden" style="margin-bottom:8px;"></div>
+            <p id="cloudPlusCardDesc" class="card-sub" style="color:var(--blue-ink);opacity:0.88;margin-top:0;" data-i18n="cloud_plus_card_desc">
               更高月度云端 AI 三帧复核额度 · 无人确认时两级自动语音电话叫醒（支持单键确认消音）· 换机配置与账本云备份恢复。实时额度与价格以云端当前方案为准。
             </p>
           </div>
@@ -1073,6 +1074,8 @@
     let snapshotSources = [];
     let selectedSourceId = localStorage.getItem('mipo_selected_cam') || '';
     let currentBackendMode = 'FREE_BETA_CLOUD';
+    let cachedLivePlans = null;
+    let cachedLivePlansAt = 0;
 
     const I18N = {
       "zh": {
@@ -1486,6 +1489,7 @@
       if (selApp) selApp.value = uiLang;
       updateAutoRefreshLabel();
       if (lastStatus) renderStatus(lastStatus);
+      if (cachedLivePlans) renderLivePlans(cachedLivePlans);
       loadEvents();
       drawCanvas();
     }
@@ -1785,6 +1789,13 @@
           cInfo.classList.remove('hidden');
         }
       }
+      if (isCloudMode) {
+        loadCloudPlans();
+      } else {
+        cachedLivePlans = null;
+        document.getElementById('cloudPromoPill')?.classList.add('hidden');
+      }
+
       const cUrlEl = document.getElementById('cloudBaseUrlInfo');
       if (cUrlEl) {
         const activeBase = String(cl.base_url || '').trim();
@@ -2059,6 +2070,66 @@
         document.getElementById(id).value = '';
       });
       setTimeout(loadStatus, 1200);
+    }
+
+    function renderLivePlans(data) {
+      if (!data || !data.ok || !data.plans) return;
+      const free = data.plans.cloud_free || {};
+      const plus = data.plans.cloud_plus || {};
+      const isZh = uiLang === 'zh';
+
+      const freeBadge = document.getElementById('cloudFreeBadge');
+      if (freeBadge && typeof free.monthly_ai_checks === 'number') {
+        freeBadge.textContent = isZh
+          ? `☁️ Cloud Free · 每月 ${free.monthly_ai_checks} 次云端 AI 复核（按 UTC 自然月）`
+          : `☁️ Cloud Free · ${free.monthly_ai_checks} Monthly Cloud AI Reviews (UTC Month)`;
+      }
+
+      const plusDesc = document.getElementById('cloudPlusCardDesc');
+      if (plusDesc && typeof plus.monthly_ai_checks === 'number') {
+        const voice = typeof plus.monthly_voice_calls === 'number' ? plus.monthly_voice_calls : 30;
+        const pricePart = plus.price_usd
+          ? (isZh
+              ? ` · $${plus.price_usd}/${plus.billing_period === 'year' ? '年' : '月'}`
+              : ` · $${plus.price_usd}/${plus.billing_period === 'year' ? 'yr' : 'mo'}`)
+          : '';
+        plusDesc.textContent = isZh
+          ? `每月 ${plus.monthly_ai_checks} 次云端 AI 三帧复核 · ${voice} 通两级自动语音电话叫醒（单键确认消音）· 换机配置与账本云备份${pricePart}`
+          : `${plus.monthly_ai_checks} monthly Cloud AI 3-frame reviews · ${voice} two-stage wake-up phone calls (single-key confirm) · Encrypted backup${pricePart}`;
+      }
+
+      const promoPill = document.getElementById('cloudPromoPill');
+      if (promoPill) {
+        const p = data.promo;
+        const badge = p ? (isZh ? (p.badge_zh || p.badge_en) : (p.badge_en || p.badge_zh)) : '';
+        if (badge) {
+          const codePart = p.code ? (isZh ? `（优惠码：${p.code}）` : ` (code: ${p.code})`) : '';
+          promoPill.textContent = `✨ ${badge}${codePart}`;
+          promoPill.classList.remove('hidden');
+        } else {
+          promoPill.classList.add('hidden');
+        }
+      }
+    }
+
+    async function loadCloudPlans() {
+      const now = Date.now();
+      if (cachedLivePlans && (now - cachedLivePlansAt) < 60000) {
+        renderLivePlans(cachedLivePlans);
+        return;
+      }
+      try {
+        const res = await api('/api/cloud/plans');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && data.plans) {
+          cachedLivePlans = data;
+          cachedLivePlansAt = now;
+          renderLivePlans(data);
+        }
+      } catch {
+        // Keep static fallback copy cleanly
+      }
     }
 
     async function control(action) {

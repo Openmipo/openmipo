@@ -779,6 +779,16 @@ private class AndroidWebAdminHandler(
         }
     }
 
+    override fun getCloudPlansJson(): String {
+        val cfg = store.loadConfig()
+        if (!cfg.isCloudModeSelected()) {
+            return """{"ok":true,"enabled":false}"""
+        }
+        val snapshot = HubAppController.fetchPublicPlansBlocking(context)
+        return snapshot?.rawJson?.takeIf { it.isNotBlank() }
+            ?: """{"ok":false,"enabled":true}"""
+    }
+
     override fun cloudRefresh(): Pair<Boolean, String> {
         val out = HubAppController.refreshCloudStatusBlocking(context)
         return out.ok to out.message
