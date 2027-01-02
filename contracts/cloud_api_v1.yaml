@@ -354,8 +354,86 @@ components:
         voice_quota_remaining:
           type: integer
           minimum: 0
+        quota_reset_at:
+          type: string
+          format: date-time
+          description: Next UTC calendar-month reset timestamp (1st of next month at 00:00:00Z).
         weekly_digest_subscribed:
           type: boolean
+
+    PublicPlansResponse:
+      type: object
+      additionalProperties: false
+      required:
+        - ok
+        - reset_rule
+        - next_reset_at
+        - plans
+      properties:
+        ok:
+          type: boolean
+        reset_rule:
+          type: string
+          enum: [utc_calendar_month]
+          description: Monthly Cloud AI and voice quotas reset on the 1st of each calendar month at 00:00 UTC.
+        next_reset_at:
+          type: string
+          format: date-time
+        plans:
+          type: object
+          required: [cloud_free, cloud_plus]
+          properties:
+            cloud_free:
+              type: object
+              required: [tier_id, monthly_ai_checks, monthly_voice_calls]
+              properties:
+                tier_id:
+                  type: string
+                  example: cloud_free
+                monthly_ai_checks:
+                  type: integer
+                  minimum: 0
+                monthly_voice_calls:
+                  type: integer
+                  minimum: 0
+            cloud_plus:
+              type: object
+              required: [tier_id, monthly_ai_checks, monthly_voice_calls, billing_period, checkout_ready]
+              properties:
+                tier_id:
+                  type: string
+                  example: cloud_plus
+                monthly_ai_checks:
+                  type: integer
+                  minimum: 0
+                monthly_voice_calls:
+                  type: integer
+                  minimum: 0
+                price_usd:
+                  type: [string, "null"]
+                  description: Optional operator-managed display price in USD (e.g. "9.99"); null when omitted.
+                billing_period:
+                  type: string
+                  enum: [month, year]
+                checkout_ready:
+                  type: boolean
+                  description: True when Stripe checkout is configured on this gateway.
+        promo:
+          type: [object, "null"]
+          description: Active promotion metadata, or null when disabled or past ends_at.
+          properties:
+            badge_en:
+              type: string
+              maxLength: 120
+            badge_zh:
+              type: string
+              maxLength: 120
+            code:
+              type: [string, "null"]
+              maxLength: 64
+            ends_at:
+              type: [string, "null"]
+              format: date-time
 
     AnonymousTelemetryRequest:
       type: object
@@ -849,6 +927,22 @@ paths:
       responses:
         "200":
           description: Backup payload returned
+
+  /v1/public/plans:
+    get:
+      summary: Public read-only Cloud Free / Cloud Plus plan quotas, pricing, UTC reset schedule, and active promotion
+      description: |
+        Unauthenticated cacheable endpoint (`Cache-Control: public, max-age=300`) serving the single
+        source of truth for current plan limits, display pricing, UTC natural-month reset timestamp,
+        and auto-expiring promotion metadata across `mipo-web`, the Android Hub Alerts screen, and
+        LAN Web Admin.
+      responses:
+        "200":
+          description: Current plan limits and active promotion metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicPlansResponse"
 
   /v1/telemetry:
     post:

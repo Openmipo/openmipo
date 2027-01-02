@@ -474,6 +474,74 @@
 
     /* ---------- Advanced Editors & Maintenance ---------- */
     .maint-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .maint-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .maint-actions button {
+      min-height: 44px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+    }
+    .maint-btn-wrap {
+      position: relative;
+      display: flex;
+    }
+    .maint-btn-wrap > button {
+      width: 100%;
+    }
+    .maint-info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(43, 77, 99, 0.32);
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1;
+      opacity: 0.8;
+      margin-left: 2px;
+    }
+    .maint-btn-wrap[data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: min(290px, 78vw);
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FAF6F0;
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.5;
+      box-shadow: 0 12px 28px rgba(46, 41, 37, 0.24);
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 40;
+      text-align: left;
+    }
+    .maint-btn-wrap[data-tip]:hover::after,
+    .maint-btn-wrap[data-tip]:focus-within::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .maint-hint {
+      margin-top: 2px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    @media (max-width: 640px) {
+      .maint-actions { grid-template-columns: 1fr; }
+      .maint-btn-wrap[data-tip]::after { left: 0; right: auto; }
+    }
     .maint-box { background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
     .maint-k { font-size: 0.73rem; color: var(--muted); }
     .maint-v { font-size: 0.9rem; font-weight: 800; margin-top: 2px; }
@@ -785,12 +853,12 @@
         <!-- Mode 1: Cloud Mode (Cloud Free / Cloud Plus) -->
         <div id="cloudModeCard" class="card sage-accent form-stack">
           <div class="card-head" style="margin-bottom:0;">
-            <span class="status-chip rec" data-i18n="cloud_free_badge">☁️ 默认免费 · 每月 20 次云端 AI 复核</span>
+            <span class="status-chip rec" data-i18n="cloud_free_badge">☁️ Cloud Free · 云端 AI 照片复核（按 UTC 自然月重置）</span>
             <span id="cloudStatusBadge" class="status-chip paused">○</span>
           </div>
           <div>
             <h3 class="card-title">✉️ <span data-i18n="sec_cloud_title">Cloud Free · 官方邮箱带图提醒与断线巡检</span></h3>
-            <p class="card-sub" data-i18n="sec_cloud_desc">填写邮箱并点击确认邮件即可激活：包含每月 20 次云端 AI 零留存三帧复核、alerts@mipohome.com 带图报警邮件、网页一键确认消音及 30 分钟断线提醒。</p>
+            <p class="card-sub" data-i18n="sec_cloud_desc">填写邮箱并点击确认邮件即可激活：包含云端 AI 零留存三帧复核、alerts@mipohome.com 带图报警邮件、网页一键确认消音及 30 分钟断线提醒。月度额度以实时账户展示为准，按 UTC 自然月（每月 1 日 00:00 UTC）重置，非按注册日计算。</p>
           </div>
           <div id="cloudEmailForm" class="form-2">
             <label class="field"><span data-i18n="lbl_cloud_email">主接收邮箱（必填）</span><input id="cfgCloudEmail" type="email" placeholder="name@example.com" dir="ltr" /></label>
@@ -811,11 +879,11 @@
           <!-- Cloud Plus Upgrade Entry -->
           <div class="card blue-soft" style="padding:14px 16px;box-shadow:none;">
             <div class="card-head" style="margin-bottom:6px;align-items:center;">
-              <h3 class="card-title" style="font-size:0.92rem;color:var(--blue-ink);" data-i18n="cloud_plus_card_title">✨ Cloud Plus 升级预留</h3>
+              <h3 class="card-title" style="font-size:0.92rem;color:var(--blue-ink);" data-i18n="cloud_plus_card_title">✨ Cloud Plus 升级</h3>
               <button class="sm soft-blue" onclick="upgradeCloudPlus()" data-i18n="btn_cloud_upgrade">✨ 了解 / 升级 Cloud Plus</button>
             </div>
             <p class="card-sub" style="color:var(--blue-ink);opacity:0.88;margin-top:0;" data-i18n="cloud_plus_card_desc">
-              每月 200 次云端 AI 三帧复核 · 无人确认时 30 通两级自动语音电话叫醒（支持按键确认消音）· 换机配置与账本云备份恢复。
+              更高月度云端 AI 三帧复核额度 · 无人确认时两级自动语音电话叫醒（支持单键确认消音）· 换机配置与账本云备份恢复。实时额度与价格以云端当前方案为准。
             </p>
           </div>
         </div>
@@ -946,47 +1014,32 @@
         </div>
     </section>
 
-    <!-- ===== TAB 5: ADVANCED — RULES & HUB MAINTENANCE ===== -->
+    <!-- ===== TAB 5: ADVANCED — HUB MAINTENANCE ===== -->
     <section id="tab-advanced" class="tab-panel hidden">
       <div id="advCloudModeBanner" class="card sage-soft" style="padding:14px 18px;font-size:0.84rem;color:var(--sage-dark);line-height:1.55;" data-i18n="adv_cloud_banner">
         ☁️ 当前为云端模式：云端 AI 复核与 30 分钟断线提醒由云端自动托管。如需改用自有 AI Key、Pushover 或 Healthchecks，请在「家人提醒」切换到直连模式。
       </div>
-      <div class="grid-2">
-        <!-- Cloud AI prompts are locked and never editable in the UI. Pose rules stay advanced-only. -->
-        <div class="card form-stack">
+      <!-- Both Cloud AI prompts and pose-rules YAML are locked (non-editable) in Web Admin. -->
+      <div class="card oat-soft form-stack">
+        <div class="card-head" style="margin-bottom:0;">
           <div>
-            <h3 class="card-title">📝 <span data-i18n="rules_title">高级检测规则 (YAML)</span></h3>
-            <p class="card-sub" data-i18n="rules_desc">面向进阶用户的毛毛 17 点姿态判定参数，普通家庭保持默认即可。</p>
+            <h3 class="card-title">🔧 <span data-i18n="hw_title">毛毛主机健康与远程维护</span></h3>
+            <p class="card-sub" data-i18n="hw_desc">平时无需关注；仅在排查机身温度、推理帧率或需要暂停/重启守护时操作。</p>
           </div>
-          <div class="btn-row">
-            <button class="sm" id="btnToggleRules" onclick="toggleConfigEditor('rules')">📄 <span data-i18n="btn_edit_rules">编辑 mipo_rules.yaml</span></button>
-          </div>
-          <div id="rulesEditorWrap" class="hidden">
-            <div class="btn-row" style="justify-content:flex-end;">
-              <button class="sm" onclick="loadRules()" data-i18n="btn_reload_rules">↻ 重新读取</button>
-              <button class="sm danger" onclick="resetRules()" data-i18n="btn_reset_rules">恢复默认</button>
-              <button class="sm primary" onclick="saveRules()" data-i18n="btn_save_rules">💾 保存规则</button>
-            </div>
-            <textarea id="rulesEditor" class="code-editor" style="min-height:260px;" dir="ltr" spellcheck="false"></textarea>
+          <button class="sm" onclick="loadStatus()" data-i18n="btn_refresh">↻ 刷新</button>
+        </div>
+        <div id="maintGrid" class="maint-grid"></div>
+        <div class="maint-actions">
+          <button class="primary" onclick="control('resume')" data-i18n="btn_resume">▶ 开启 / 恢复守护</button>
+          <button class="danger" onclick="control('pause')" data-i18n="btn_pause">⏸ 暂停守护</button>
+          <div class="maint-btn-wrap" data-i18n-tip="restart_tooltip" data-tip="仅重启毛毛后台检测服务并重新加载最新配置与摄像头（不会重启手机），约 2–5 秒恢复。">
+            <button class="soft-blue" onclick="control('restart')" aria-describedby="maintRestartHint">
+              <span data-i18n="btn_restart">↻ 重启中枢</span>
+              <span class="maint-info-dot" aria-hidden="true">i</span>
+            </button>
           </div>
         </div>
-
-        <!-- 4. Tucked Hub Health & Remote Maintenance Controls (Moved here from Overview per Prototype!) -->
-        <div class="card oat-soft form-stack">
-          <div class="card-head" style="margin-bottom:0;">
-            <div>
-              <h3 class="card-title">🔧 <span data-i18n="hw_title">毛毛主机健康与远程维护</span></h3>
-              <p class="card-sub" data-i18n="hw_desc">平时无需关注；仅在排查机身温度、推理帧率或需要暂停/重启守护时操作。</p>
-            </div>
-            <button class="sm" onclick="loadStatus()" data-i18n="btn_refresh">↻ 刷新</button>
-          </div>
-          <div id="maintGrid" class="maint-grid"></div>
-          <div class="btn-row">
-            <button class="sm primary" onclick="control('resume')" data-i18n="btn_resume">▶ 开启 / 恢复守护</button>
-            <button class="sm danger" onclick="control('pause')" data-i18n="btn_pause">⏸ 暂停守护</button>
-            <button class="sm" onclick="control('restart')" data-i18n="btn_restart">↻ 重启中枢</button>
-          </div>
-        </div>
+        <div id="maintRestartHint" class="maint-hint" data-i18n="maint_restart_hint">💡 「重启中枢」仅重启毛毛后台守护服务并重载最新配置与摄像头（不会重启手机），约 2–5 秒恢复。</div>
       </div>
     </section>
 
@@ -1019,7 +1072,6 @@
     let lastStatus = null;
     let snapshotSources = [];
     let selectedSourceId = localStorage.getItem('mipo_selected_cam') || '';
-    let activeEditor = '';
     let currentBackendMode = 'FREE_BETA_CLOUD';
 
     const I18N = {
@@ -1039,6 +1091,8 @@
             "btn_resume": "▶ 开启 / 恢复守护",
             "btn_pause": "⏸ 暂停守护",
             "btn_restart": "↻ 重启中枢",
+            "restart_tooltip": "仅重启毛毛后台检测服务并重新加载最新配置与摄像头（不会重启手机），约 2–5 秒恢复。",
+            "maint_restart_hint": "💡 「重启中枢」仅重启毛毛后台守护服务并重载最新配置与摄像头（不会重启手机），约 2–5 秒恢复。",
             "btn_go_zones": "🖼️ 画面与休息区",
             "zones_heading": "空间实时画面（17 点骨骼）与休息区",
             "btn_auto_on": "自动刷新：开 (2s)",
@@ -1180,17 +1234,19 @@
             "mode_switch_desc": "云端模式只需填邮箱即可使用；直连模式用你自己的 AI 与提醒服务，不会向 Mipo Cloud 发送任何数据。",
             "mode_btn_cloud": "☁️ 云端模式",
             "mode_btn_local": "🏠 直连模式",
-            "cloud_free_badge": "☁️ 默认免费 · 每月 20 次云端 AI 复核",
+            "cloud_free_badge": "☁️ Cloud Free · 云端 AI 照片复核（按 UTC 自然月重置）",
             "sec_cloud_title": "Cloud Free · 官方邮箱带图提醒与断线巡检",
-            "sec_cloud_desc": "填写邮箱并点击确认邮件即可激活：包含每月 20 次云端 AI 零留存三帧复核、alerts@mipohome.com 带图报警邮件、网页一键确认消音及 30 分钟断线提醒。",
+            "sec_cloud_desc": "填写邮箱并点击确认邮件即可激活：包含云端 AI 零留存三帧复核、alerts@mipohome.com 带图报警邮件、网页一键确认消音及 30 分钟断线提醒。月度额度以实时账户展示为准，按 UTC 自然月（每月 1 日 00:00 UTC）重置，非按注册日计算。",
             "lbl_cloud_email": "主接收邮箱（必填）",
             "lbl_cloud_backup_email": "备用家人邮箱（选填，同步接收与接手通知）",
             "cloud_privacy_note": "✓ 三帧拼图仅在云端易失内存完成复核与发信，0 字节云端留存；居家安全辅助伙伴，非医疗设备。",
             "btn_cloud_activate": "✉️ 发送激活确认邮件",
             "btn_cloud_refresh": "✓ 我已点击激活链接，确认状态",
             "btn_cloud_hb_test": "💓 测试云端心跳",
-            "cloud_plus_card_title": "✨ Cloud Plus 升级预留",
-            "cloud_plus_card_desc": "每月 200 次云端 AI 三帧复核 · 无人确认时 30 通两级自动语音电话叫醒（支持按键确认消音）· 换机配置与账本云备份恢复。",
+            "cloud_plus_card_title": "✨ Cloud Plus 升级",
+            "cloud_plus_card_desc": "更高月度云端 AI 三帧复核额度 · 无人确认时两级自动语音电话叫醒（支持单键确认消音）· 换机配置与账本云备份恢复。实时额度与价格以云端当前方案为准。",
+            "cloud_quota_reset_rule": "按 UTC 自然月每月 1 日 00:00 UTC 重置（非按注册日）",
+            "cloud_quota_next_reset": "下次重置：%s（按 UTC 自然月）",
             "btn_cloud_upgrade": "✨ 了解 / 升级 Cloud Plus",
             "cloud_badge_active": "✓ Cloud Free 已激活",
             "cloud_badge_plus": "✨ Cloud Plus 已激活",
@@ -1220,6 +1276,8 @@
             "btn_resume": "▶ Start / Resume",
             "btn_pause": "⏸ Pause",
             "btn_restart": "↻ Restart Hub",
+            "restart_tooltip": "Restarts Mipo's background service only to reload your latest config and cameras (does not reboot the phone). Takes ~2–5s.",
+            "maint_restart_hint": "💡 \"Restart Hub\" only restarts Mipo's background service to reload config and cameras (never reboots the phone), taking ~2–5s.",
             "btn_go_zones": "🖼️ Live View & Rest Zones",
             "zones_heading": "Room Live View (17-Point Skeleton) & Rest Zones",
             "btn_auto_on": "Auto-Refresh: ON (2s)",
@@ -1361,9 +1419,9 @@
             "mode_switch_desc": "Cloud Mode only needs your email. Direct uses your own AI and alert services and sends nothing to Mipo Cloud.",
             "mode_btn_cloud": "☁️ Cloud Mode",
             "mode_btn_local": "🏠 Direct Mode",
-            "cloud_free_badge": "☁️ Free Tier · 20 Monthly Cloud AI Reviews",
+            "cloud_free_badge": "☁️ Cloud Free · Monthly Cloud AI Reviews (UTC Calendar Month)",
             "sec_cloud_title": "Cloud Free · Email Photo Alerts & Outage Check",
-            "sec_cloud_desc": "Enter your email and tap the confirmation link: includes 20 monthly zero-retention Cloud AI 3-frame reviews, inline photo alerts from alerts@mipohome.com, one-tap web confirmation, and 30-minute outage alerts.",
+            "sec_cloud_desc": "Enter your email and tap the confirmation link for zero-retention Cloud AI 3-frame reviews, inline photo alerts from alerts@mipohome.com, one-tap web confirmation, and 30-minute outage alerts. Monthly quotas follow the live account limit and reset on the 1st of each month at 00:00 UTC (not on your signup date).",
             "lbl_cloud_email": "Primary Alert Email (Required)",
             "lbl_cloud_backup_email": "Backup Family Email (Optional)",
             "cloud_privacy_note": "✓ 3-frame photos are reviewed in volatile memory only (0 cloud photo storage). Home safety assistant, not a medical device.",
@@ -1371,7 +1429,9 @@
             "btn_cloud_refresh": "✓ I’ve Clicked the Link · Confirm",
             "btn_cloud_hb_test": "💓 Test Cloud Heartbeat",
             "cloud_plus_card_title": "✨ Cloud Plus Upgrade",
-            "cloud_plus_card_desc": "200 monthly Cloud AI reviews · 30 two-stage automated wake-up phone calls (keypad confirm) · Replacement-phone settings & journal backup.",
+            "cloud_plus_card_desc": "Expanded monthly Cloud AI 3-frame reviews · Two-stage automated wake-up phone calls (single-key confirm) · Replacement-phone settings & journal backup. Current limits & pricing follow live gateway settings.",
+            "cloud_quota_reset_rule": "Resets on the 1st of each month at 00:00 UTC (calendar month, not signup date)",
+            "cloud_quota_next_reset": "Next reset: %s (UTC calendar month)",
             "btn_cloud_upgrade": "✨ Upgrade to Cloud Plus",
             "cloud_badge_active": "✓ Cloud Free Active",
             "cloud_badge_plus": "✨ Cloud Plus Active",
@@ -1410,6 +1470,15 @@
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
         if (k) el.textContent = t(k);
+      });
+      document.querySelectorAll('[data-i18n-tip]').forEach(el => {
+        const k = el.getAttribute('data-i18n-tip');
+        if (k) {
+          const tip = t(k);
+          el.setAttribute('data-tip', tip);
+          const innerBtn = el.querySelector('button');
+          if (innerBtn) innerBtn.setAttribute('aria-label', `${innerBtn.textContent.trim()} — ${tip}`);
+        }
       });
       const selLogin = document.getElementById('loginLangSelect');
       const selApp = document.getElementById('appLangSelect');
@@ -1569,19 +1638,6 @@
       if (name === 'advanced') { loadStatus(); }
     }
 
-    function toggleConfigEditor() {
-      const rWrap = document.getElementById('rulesEditorWrap');
-      if (!rWrap) return;
-      if (activeEditor === 'rules') {
-        activeEditor = '';
-        rWrap.classList.add('hidden');
-        return;
-      }
-      activeEditor = 'rules';
-      rWrap.classList.remove('hidden');
-      loadRules();
-    }
-
     function onHbProviderChanged() {
       const sel = document.getElementById('hbProviderSelect').value;
       const input = document.getElementById('cfgHcUrl');
@@ -1692,16 +1748,41 @@
           cBadge.className = 'status-chip paused';
         }
       }
+      const formatQuotaReset = (isoUtc) => {
+        const raw = String(isoUtc || '').trim();
+        if (!raw) return '';
+        const dt = new Date(raw);
+        if (Number.isNaN(dt.getTime())) return `${raw} (UTC)`;
+        try {
+          return new Intl.DateTimeFormat(uiLang === 'zh' ? 'zh-CN' : 'en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(dt);
+        } catch {
+          return `${raw} (UTC)`;
+        }
+      };
+      const cloudResetIso = s.cloud_quota_reset_at || cl.quota_reset_at || '';
+      const cloudResetLabel = formatQuotaReset(cloudResetIso);
       const cInfo = document.getElementById('cloudQuotaInfo');
       if (cInfo) {
         if (cloudActive) {
-          cInfo.textContent = t('tile_cloud_hint_on').replace('%s', cloudEmail).replace('%d', String(cloudRem));
+          const base = t('tile_cloud_hint_on').replace('%s', cloudEmail).replace('%d', String(cloudRem));
+          const resetSuffix = cloudResetLabel
+            ? t('cloud_quota_next_reset').replace('%s', cloudResetLabel)
+            : t('cloud_quota_reset_rule');
+          cInfo.textContent = `${base} · ${resetSuffix}`;
           cInfo.classList.remove('hidden');
         } else if (cloudReg) {
-          cInfo.textContent = `${t('tile_cloud_pending')} (${cloudEmail})`;
+          cInfo.textContent = `${t('tile_cloud_pending')} (${cloudEmail}) · ${t('cloud_quota_reset_rule')}`;
           cInfo.classList.remove('hidden');
         } else {
-          cInfo.classList.add('hidden');
+          cInfo.textContent = t('cloud_quota_reset_rule');
+          cInfo.classList.remove('hidden');
         }
       }
       const cUrlEl = document.getElementById('cloudBaseUrlInfo');
@@ -2463,29 +2544,6 @@
     }
     cv.addEventListener('pointerup', finishCanvasDrag);
     cv.addEventListener('pointercancel', finishCanvasDrag);
-
-    /* ---------- YAML Pose-Rules Editor (Cloud AI prompt is server-managed and never exposed) ---------- */
-    async function loadRules() {
-      const res = await api('/api/rules');
-      if (!res.ok) return;
-      document.getElementById('rulesEditor').value = await res.text();
-    }
-    async function saveRules() {
-      const raw = document.getElementById('rulesEditor').value;
-      const res = await api('/api/rules', {
-        method: 'PUT',
-        headers: { 'X-OpenMipo-Request': '1', 'Content-Type': 'text/yaml; charset=utf-8' },
-        body: raw,
-      });
-      const data = await res.json().catch(() => ({}));
-      showToast(data.message || 'Saved rules', !!data.ok);
-    }
-    async function resetRules() {
-      const res = await api('/api/rules/reset', { method: 'POST', headers: CSRF });
-      const data = await res.json().catch(() => ({}));
-      showToast(data.message || 'Reset rules', !!data.ok);
-      loadRules();
-    }
 
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));

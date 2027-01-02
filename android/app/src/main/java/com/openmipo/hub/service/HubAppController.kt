@@ -45,6 +45,7 @@ object HubAppController {
                 cloudTier = savedConfig.cloudTier,
                 cloudActiveDays = savedConfig.cloudActiveDays,
                 cloudQuotaRemaining = savedConfig.cloudMonthlyAiRemaining,
+                cloudQuotaResetAt = savedConfig.cloudQuotaResetAt,
             )
         }
         WebAdminServerHost.ensureStarted(appCtx)
@@ -215,6 +216,7 @@ object HubAppController {
             cloudActiveDays = hb.activeDays,
             cloudMonthlyAiRemaining = hb.quotaRemaining,
             cloudMonthlyVoiceRemaining = hb.voiceQuotaRemaining,
+            cloudQuotaResetAt = hb.quotaResetAt.ifBlank { current.cloudQuotaResetAt },
         )
         store.saveConfig(updated)
         val hbDetail = "Mipo Cloud OK (${updated.cloudTier}, ${updated.cloudMonthlyAiRemaining} left)"
@@ -225,6 +227,7 @@ object HubAppController {
                 cloudTier = updated.cloudTier,
                 cloudActiveDays = updated.cloudActiveDays,
                 cloudQuotaRemaining = updated.cloudMonthlyAiRemaining,
+                cloudQuotaResetAt = updated.cloudQuotaResetAt,
             )
         }
         if (WatcherState.state.value.isRunning &&
@@ -354,6 +357,7 @@ object HubAppController {
             cloudActiveDays = 0,
             cloudMonthlyAiRemaining = 20,
             cloudMonthlyVoiceRemaining = 0,
+            cloudQuotaResetAt = "",
         )
         store.saveConfig(cleared)
         WatcherState.update {
@@ -361,6 +365,7 @@ object HubAppController {
                 cloudTier = cleared.cloudTier,
                 cloudActiveDays = 0,
                 cloudQuotaRemaining = cleared.cloudMonthlyAiRemaining,
+                cloudQuotaResetAt = "",
             )
         }
         if (WatcherState.state.value.isRunning) {
@@ -438,10 +443,15 @@ object HubAppController {
             cloudTier = res.tier.ifBlank { cfg.cloudTier },
             cloudMonthlyAiRemaining = res.quotaRemaining,
             cloudMonthlyVoiceRemaining = res.voiceQuotaRemaining,
+            cloudQuotaResetAt = res.quotaResetAt.ifBlank { cfg.cloudQuotaResetAt },
         )
         store.saveConfig(updated)
         WatcherState.update {
-            it.copy(cloudTier = updated.cloudTier, cloudQuotaRemaining = updated.cloudMonthlyAiRemaining)
+            it.copy(
+                cloudTier = updated.cloudTier,
+                cloudQuotaRemaining = updated.cloudMonthlyAiRemaining,
+                cloudQuotaResetAt = updated.cloudQuotaResetAt,
+            )
         }
         val confPct = res.aiConfidence?.let { "${(it * 100).toInt()}%" } ?: "n/a"
         return true to "event=${res.eventId} verdict=${res.aiVerdict} conf=$confPct emailSent=${res.emailDispatched} quotaLeft=${res.quotaRemaining} reason=${res.aiReason.orEmpty()} ack=${res.ackUrl.orEmpty()}"

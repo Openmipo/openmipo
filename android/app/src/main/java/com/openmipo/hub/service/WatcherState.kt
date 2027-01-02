@@ -36,6 +36,7 @@ data class WatcherUiState(
     val cloudTier: String = "day1_free",
     val cloudActiveDays: Int = 0,
     val cloudQuotaRemaining: Int = 20,
+    val cloudQuotaResetAt: String = "",
     val thermalPauseCountToday: Int = 0,
     val logs: List<String> = emptyList(),
 )

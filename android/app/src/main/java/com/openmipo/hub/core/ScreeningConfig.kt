@@ -264,6 +264,7 @@ data class WatcherConfig(
     val cloudActiveDays: Int = 0,
     val cloudMonthlyAiRemaining: Int = 20,
     val cloudMonthlyVoiceRemaining: Int = 0,
+    val cloudQuotaResetAt: String = "",
     val customTwilioAccountSid: String = "",
     val customTwilioAuthToken: String = "",
     val customTwilioFromNumber: String = "",

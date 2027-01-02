@@ -42,7 +42,9 @@ import androidx.compose.ui.unit.dp
 import com.openmipo.hub.R
 import com.openmipo.hub.core.BackendMode
 import com.openmipo.hub.core.EmailValidator
+import com.openmipo.hub.core.QuotaResetFormatter
 import com.openmipo.hub.core.WatcherConfig
+import java.util.Locale
 import com.openmipo.hub.ui.components.MipoCard
 import com.openmipo.hub.ui.components.MipoPill
 import com.openmipo.hub.ui.theme.MipoBackdropBrush
@@ -58,6 +60,7 @@ import kotlinx.coroutines.launch
 fun AlertsScreen(
     config: WatcherConfig,
     cloudQuotaRemaining: Int = config.cloudMonthlyAiRemaining,
+    cloudQuotaResetAt: String = config.cloudQuotaResetAt,
     onActivateCloudEmail: suspend (String) -> Pair<Boolean, String>,
     onRefreshCloudStatus: suspend () -> Pair<Boolean, String>,
     onUpgradeCloudPlus: suspend () -> Pair<Boolean, String>,
@@ -309,6 +312,18 @@ fun AlertsScreen(
                                     text = config.cloudEmail,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MipoPalette.SageDark,
+                                )
+                                val isZh = config.appLanguage.startsWith("zh") ||
+                                    (config.appLanguage.isBlank() && Locale.getDefault().language.startsWith("zh"))
+                                val formattedReset = QuotaResetFormatter.formatLocal(cloudQuotaResetAt, isChinese = isZh)
+                                Text(
+                                    text = if (formattedReset.isNotBlank()) {
+                                        stringResource(R.string.cloud_quota_next_reset, formattedReset)
+                                    } else {
+                                        stringResource(R.string.cloud_quota_reset_rule)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MipoPalette.SageDark.copy(alpha = 0.85f),
                                 )
                             }
                             TextButton(

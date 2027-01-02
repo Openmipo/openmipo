@@ -39,8 +39,10 @@
     <string name="selftest_cta_title">Test Mipo with a 25-Second Practice Fall</string>
     <string name="selftest_cta_desc">Watch the 17-point skeleton on this phone — no alerts are sent, so your family won\'t be disturbed.</string>
     <string name="easy_email_title">3-Minute Family Email Alerts</string>
-    <string name="easy_email_desc">Add your email for instant 3-photo alerts &amp; 20 free monthly photo reviews — no keys needed.</string>
+    <string name="easy_email_desc">Add your email for instant 3-photo alerts &amp; monthly Cloud AI photo reviews — quotas reset on the 1st of each calendar month (00:00 UTC).</string>
     <string name="easy_email_active">Family Email Active · %1$d reviews left</string>
+    <string name="cloud_quota_reset_rule">Resets monthly on the 1st at 00:00 UTC (calendar month, not signup date)</string>
+    <string name="cloud_quota_next_reset">Next reset: %1$s (UTC calendar month)</string>
     <string name="easy_email_pending">Check your inbox &amp; tap the confirmation link</string>
     <string name="btn_activate_email">Activate Email Alerts</string>
     <string name="btn_refresh_status">Refresh</string>

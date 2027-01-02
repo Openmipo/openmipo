@@ -211,6 +211,7 @@ class EdgeWatcherService : LifecycleService() {
                     cloudTier = savedCfg.cloudTier,
                     cloudActiveDays = savedCfg.cloudActiveDays,
                     cloudQuotaRemaining = savedCfg.cloudMonthlyAiRemaining,
+                    cloudQuotaResetAt = savedCfg.cloudQuotaResetAt,
                 )
             }
             WebAdminServerHost.ensureStarted(applicationContext)
@@ -1209,6 +1210,7 @@ class EdgeWatcherService : LifecycleService() {
                                 cloudActiveDays = cloudHb.activeDays,
                                 cloudMonthlyAiRemaining = cloudHb.quotaRemaining,
                                 cloudMonthlyVoiceRemaining = cloudHb.voiceQuotaRemaining,
+                                cloudQuotaResetAt = cloudHb.quotaResetAt.ifBlank { latestCfg.cloudQuotaResetAt },
                             )
                             activeConfig = updated
                             store.saveConfig(updated)
@@ -1217,6 +1219,7 @@ class EdgeWatcherService : LifecycleService() {
                                     cloudTier = cloudHb.tier,
                                     cloudActiveDays = cloudHb.activeDays,
                                     cloudQuotaRemaining = cloudHb.quotaRemaining,
+                                    cloudQuotaResetAt = updated.cloudQuotaResetAt,
                                 )
                             }
                         } else {

@@ -36,7 +36,7 @@ openmipo/
    - Every live camera view renders the 17-point skeleton ON by default. Angle-check preview is strictly read-only (no real-alarm triggers). Local 25s pretend-fall test lives in Tab 1 (`Today`).
    - LAN discovery deduplicates via `LanDeviceDeduplicator` (`hardwareUuid` + host IP).
 5. **Cross-Platform Config & Safety-First Vision**:
-   - Store shared rules and prompts exclusively in `config/` with mandatory fallback to factory defaults on parse error. The Cloud AI prompt stays server-managed and must never be exposed as an editable UI field; only the pose-rules YAML is user-editable (Advanced).
+   - Store shared rules and prompts exclusively in `config/` with mandatory fallback to factory defaults on parse error. Both the Cloud AI prompt and pose-rules YAML stay non-editable in the App and Web Admin UI.
    - Never auto-cancel an active fall countdown on `detections.isEmpty()`. Keep the `150s` prolonged-down override (skipping only high-confidence AI dismissals of weak box-only `HORIZONTAL_POSTURE` cues).
 6. **Hardware-First Media & Pure-Kotlin Core**:
    - Decode RTSP hardware-first via `GlSurfaceTextureFrameGrabber` (`SurfaceTexture` + GLES2) — never attach `ImageReader(YUV_420_888)` directly to `MediaCodec`.
