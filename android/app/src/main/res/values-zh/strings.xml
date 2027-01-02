@@ -39,8 +39,10 @@
     <string name="selftest_cta_title">拍一段 25 秒假摔，考考毛毛</string>
     <string name="selftest_cta_desc">在手机上看看 17 点骨骼识别 · 不发提醒，不打扰家人</string>
     <string name="easy_email_title">3 分钟开启家人邮件提醒</string>
-    <string name="easy_email_desc">填个邮箱即可收到带 3 张截图的提醒，并赠每月 20 次免费照片复核。</string>
+    <string name="easy_email_desc">填个邮箱即可收到带 3 张截图的提醒与云端 AI 照片复核（按 UTC 自然月每月 1 日 00:00 UTC 重置，非按注册日计算）。</string>
     <string name="easy_email_active">邮件提醒已开启 · 本月余 %1$d 次复核</string>
+    <string name="cloud_quota_reset_rule">按 UTC 自然月每月 1 日 00:00 UTC 重置（非按注册日）</string>
+    <string name="cloud_quota_next_reset">下次重置：%1$s（按 UTC 自然月）</string>
     <string name="easy_email_pending">请打开邮箱点击确认链接即可生效</string>
     <string name="btn_activate_email">开启邮件提醒</string>
     <string name="btn_refresh_status">刷新状态</string>

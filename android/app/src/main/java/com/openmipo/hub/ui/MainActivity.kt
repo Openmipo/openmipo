@@ -607,6 +607,7 @@ private fun OpenMipoHubApp(
                 2 -> AlertsScreen(
                     config = config,
                     cloudQuotaRemaining = uiState.cloudQuotaRemaining,
+                    cloudQuotaResetAt = uiState.cloudQuotaResetAt.ifBlank { config.cloudQuotaResetAt },
                     onActivateCloudEmail = { email ->
                         val res: CloudActionOutcome = HubAppController.registerCloudEmail(context, email)
                         config = res.updatedConfig

@@ -321,6 +321,7 @@ private class AndroidWebAdminHandler(
             put("cloud_active_days", cfg.cloudActiveDays)
             put("cloud_quota_remaining", cfg.cloudMonthlyAiRemaining)
             put("cloud_voice_quota_remaining", cfg.cloudMonthlyVoiceRemaining)
+            put("cloud_quota_reset_at", cfg.cloudQuotaResetAt)
             put("telemetry_opt_in", cfg.telemetryOptIn)
             put("custom_key_notice", st.byokFallbackNotice.ifBlank { JSONObject.NULL })
             val sourcesArr = JSONArray()
@@ -422,6 +423,7 @@ private class AndroidWebAdminHandler(
                     put("tier", cfg.cloudTier)
                     put("quota_remaining", cfg.cloudMonthlyAiRemaining)
                     put("voice_quota_remaining", cfg.cloudMonthlyVoiceRemaining)
+                    put("quota_reset_at", cfg.cloudQuotaResetAt)
                     put("phone", cfg.cloudPhone)
                     put("phone_verified", cfg.cloudPhoneVerified)
                 },

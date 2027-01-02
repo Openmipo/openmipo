@@ -35,7 +35,7 @@ openmipo/
    - 所有实时画面默认开启 17 点人体骨架。调角度预览页严格只读，不放真实报警按钮；25 秒假摔演练位于 Tab 1。
    - 局域网发现必须经 `LanDeviceDeduplicator` 去重。
 5. **跨平台配置与安全优先检测**：
-   - 共享规则与提示词只存放在 `config/`，解析失败必须安全回退至出厂默认值。Cloud AI 提示词由云端管理，绝不在 App 或 Web Admin 暴露可编辑入口；只有姿态规则 YAML 可由进阶用户在「高级」中编辑。
+   - 共享规则与提示词只存放在 `config/`，解析失败必须安全回退至出厂默认值。Cloud AI 提示词与姿态规则 YAML 均不在 App 或 Web Admin 界面中暴露可编辑入口。
    - 禁止在 `detections.isEmpty()` 时自动取消跌倒倒计时；保留 `150s` 长卧安全兜底（仅对云端高置信度否决的纯外框 `HORIZONTAL_POSTURE` 弱证据跳过强行发信）。
 6. **硬件优先解码与纯 Kotlin 核心层**：
    - RTSP 统一经 `GlSurfaceTextureFrameGrabber`（`SurfaceTexture` + GLES2）解码，禁止将 `ImageReader(YUV_420_888)` 直连 `MediaCodec`。

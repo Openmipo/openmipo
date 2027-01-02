@@ -294,6 +294,7 @@ class SecureConfigStore(context: Context) : ConfigStore {
             cloudActiveDays = if (cloudGatewayChanged) 0 else plainPrefs.getInt(KEY_CLOUD_ACTIVE_DAYS, 0).coerceAtLeast(0),
             cloudMonthlyAiRemaining = if (cloudGatewayChanged) 20 else plainPrefs.getInt(KEY_CLOUD_AI_REMAINING, 20).coerceAtLeast(0),
             cloudMonthlyVoiceRemaining = if (cloudGatewayChanged) 0 else plainPrefs.getInt(KEY_CLOUD_VOICE_REMAINING, 0).coerceAtLeast(0),
+            cloudQuotaResetAt = if (cloudGatewayChanged) "" else plainPrefs.getString(KEY_CLOUD_QUOTA_RESET_AT, "").orEmpty(),
             customTwilioAccountSid = savedTwilioSid,
             customTwilioAuthToken = secretPrefs.getString(KEY_CUSTOM_TWILIO_TOKEN, "").orEmpty(),
             customTwilioFromNumber = plainPrefs.getString(KEY_CUSTOM_TWILIO_FROM, "").orEmpty(),
@@ -399,6 +400,7 @@ class SecureConfigStore(context: Context) : ConfigStore {
             .putInt(KEY_CLOUD_ACTIVE_DAYS, config.cloudActiveDays.coerceAtLeast(0))
             .putInt(KEY_CLOUD_AI_REMAINING, config.cloudMonthlyAiRemaining.coerceAtLeast(0))
             .putInt(KEY_CLOUD_VOICE_REMAINING, config.cloudMonthlyVoiceRemaining.coerceAtLeast(0))
+            .putString(KEY_CLOUD_QUOTA_RESET_AT, config.cloudQuotaResetAt.trim())
             .putString(KEY_CUSTOM_TWILIO_FROM, config.customTwilioFromNumber.trim())
             .putString(KEY_CUSTOM_TWILIO_TO, config.customTwilioToNumber.trim())
             .putBoolean(KEY_TELEMETRY_OPT_IN, config.telemetryOptIn)
@@ -739,6 +741,7 @@ class SecureConfigStore(context: Context) : ConfigStore {
         private const val KEY_CLOUD_ACTIVE_DAYS = "cloud_active_days"
         private const val KEY_CLOUD_AI_REMAINING = "cloud_ai_remaining"
         private const val KEY_CLOUD_VOICE_REMAINING = "cloud_voice_remaining"
+        private const val KEY_CLOUD_QUOTA_RESET_AT = "cloud_quota_reset_at"
         private const val KEY_CUSTOM_TWILIO_SID = "custom_twilio_sid"
         private const val KEY_CUSTOM_TWILIO_TOKEN = "custom_twilio_token"
         private const val KEY_CUSTOM_TWILIO_FROM = "custom_twilio_from"
