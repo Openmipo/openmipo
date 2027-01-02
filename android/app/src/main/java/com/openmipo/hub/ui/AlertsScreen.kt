@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.openmipo.hub.R
 import com.openmipo.hub.core.BackendMode
 import com.openmipo.hub.core.EmailValidator
+import com.openmipo.hub.core.PublicPlansSnapshot
 import com.openmipo.hub.core.QuotaResetFormatter
 import com.openmipo.hub.core.WatcherConfig
 import java.util.Locale
@@ -65,6 +66,7 @@ fun AlertsScreen(
     onRefreshCloudStatus: suspend () -> Pair<Boolean, String>,
     onUpgradeCloudPlus: suspend () -> Pair<Boolean, String>,
     onDeleteCloudAccount: suspend () -> Pair<Boolean, String>,
+    onLoadPublicPlans: suspend () -> PublicPlansSnapshot? = { null },
     onSaveConfig: (WatcherConfig) -> Unit,
     onOpenSettings: () -> Unit = {},
 ) {
@@ -77,6 +79,15 @@ fun AlertsScreen(
     var cloudBusy by remember { mutableStateOf(false) }
     var cloudStatusMsg by remember { mutableStateOf("") }
     var cloudStatusOk by remember { mutableStateOf(true) }
+    var livePlans by remember(config.cloudBaseUrl) { mutableStateOf<PublicPlansSnapshot?>(null) }
+
+    LaunchedEffect(config.backendMode, config.cloudBaseUrl) {
+        if (config.isCloudModeSelected()) {
+            livePlans = onLoadPublicPlans()
+        } else {
+            livePlans = null
+        }
+    }
 
     // Auto-sync verification status when the user returns after clicking the email link
     LaunchedEffect(config.backendMode, config.cloudDeviceToken, config.cloudEmailVerified) {
@@ -497,46 +508,63 @@ fun AlertsScreen(
                         color = MipoPalette.InkMuted,
                     )
 
-                    // Cloud Plus Upgrade Entry (Reserved / Stripe Checkout Ready)
-                    Row(
+                    // Cloud Plus Upgrade Entry (dynamically reflects live gateway quotas, price & active promo)
+                    val isZhUi = config.appLanguage.startsWith("zh") ||
+                        (config.appLanguage.isBlank() && Locale.getDefault().language.startsWith("zh"))
+                    val livePlusLabel = livePlans?.formatPlusSummary(isChinese = isZhUi)
+                        ?: stringResource(R.string.cloud_plus_title)
+                    val livePromoLine = livePlans?.formatPromoLine(isChinese = isZhUi).orEmpty()
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .background(MipoPalette.DustyBlueSoft)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(
-                            text = "✨ " + stringResource(R.string.cloud_plus_title),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MipoPalette.DustyBlueDark,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 8.dp),
-                        )
-                        OutlinedButton(
-                            enabled = !cloudBusy,
-                            onClick = {
-                                cloudBusy = true
-                                scope.launch {
-                                    try {
-                                        val (ok, msg) = onUpgradeCloudPlus()
-                                        cloudStatusOk = ok
-                                        cloudStatusMsg = msg
-                                    } finally {
-                                        cloudBusy = false
-                                    }
-                                }
-                            },
-                            shape = RoundedCornerShape(10.dp),
+                        if (livePromoLine.isNotBlank()) {
+                            MipoPill(
+                                text = "✨ $livePromoLine",
+                                containerColor = MipoPalette.HoneySoft,
+                                contentColor = MipoPalette.HoneyText,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = stringResource(R.string.btn_cloud_plus),
-                                color = MipoPalette.DustyBlueDark,
+                                text = "✨ $livePlusLabel",
                                 style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MipoPalette.DustyBlueDark,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp),
                             )
+                            OutlinedButton(
+                                enabled = !cloudBusy,
+                                onClick = {
+                                    cloudBusy = true
+                                    scope.launch {
+                                        try {
+                                            val (ok, msg) = onUpgradeCloudPlus()
+                                            cloudStatusOk = ok
+                                            cloudStatusMsg = msg
+                                        } finally {
+                                            cloudBusy = false
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.btn_cloud_plus),
+                                    color = MipoPalette.DustyBlueDark,
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
                         }
                     }
                 } else {

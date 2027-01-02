@@ -97,6 +97,7 @@ interface WebAdminApiHandler {
     fun cloudRegister(bodyJson: String): Pair<Boolean, String> = false to "Not supported."
     fun cloudRefresh(): Pair<Boolean, String> = false to "Not supported."
     fun cloudCheckout(): Triple<Boolean, String, String?> = Triple(false, "Not supported.", null)
+    fun getCloudPlansJson(): String = """{"ok":true,"enabled":false}"""
 }
 
 /**
@@ -397,6 +398,9 @@ class LocalWebServer(
                 val (ok, msg) = handler.testDigest()
                 WebResponse.action(ok, msg, 200)
             }
+
+            req.method == "GET" && req.path == "/api/cloud/plans" ->
+                WebResponse.json(200, handler.getCloudPlansJson(), mapOf("Cache-Control" to "no-store"))
 
             req.method == "POST" && req.path == "/api/cloud/register" -> {
                 val (ok, msg) = handler.cloudRegister(req.body)

@@ -103,7 +103,7 @@
     "mode_local_label": "直连",
     "email_input_label": "接收提醒的家人邮箱",
     "cloud_consent_hint": "三帧照片仅在云端内存复核并随邮件发出（0 云端留存）；居家安全辅助伙伴，非医疗设备。",
-    "cloud_plus_title": "Cloud Plus（200 次复核 + 语音电话叫醒 + 换机备份）",
+    "cloud_plus_title": "Cloud Plus（更高月度 AI 复核 + 自动电话唤醒 + 换机备份）",
     "btn_cloud_plus": "了解升级",
     "pure_local_phone_hint": "不向 Mipo Cloud 发送任何数据。请前往「设置」扫码打开 Web Admin，配置 Pushover、自有 AI Key 或 Healthchecks。",
     "btn_confirm_email_clicked": "我已点击激活链接，确认状态",

@@ -633,6 +633,9 @@ private fun OpenMipoHubApp(
                         config = res.updatedConfig
                         res.ok to res.message
                     },
+                    onLoadPublicPlans = {
+                        HubAppController.fetchPublicPlans(context)
+                    },
                     onSaveConfig = saveConfig,
                     onOpenSettings = { selectedTab = 3 },
                 )

@@ -2,6 +2,8 @@ package com.openmipo.hub.cloud
 
 import com.openmipo.hub.core.AiVerdict
 import com.openmipo.hub.core.ProlongedDownOverrideContext
+import com.openmipo.hub.core.PublicPlansParser
+import com.openmipo.hub.core.PublicPlansSnapshot
 import com.openmipo.hub.core.UrlMasker
 import com.openmipo.hub.util.MipoLog
 import okhttp3.MediaType.Companion.toMediaType
@@ -474,6 +476,24 @@ class MipoCloudClient(
             CloudHeartbeatResult(ok = false, message = "Network unreachable")
         } catch (e: Exception) {
             CloudHeartbeatResult(ok = false, message = e.javaClass.simpleName)
+        }
+    }
+
+    fun fetchPublicPlans(baseUrl: String): PublicPlansSnapshot? {
+        val url = endpoint(baseUrl, "/v1/public/plans") ?: return null
+        return try {
+            val req = Request.Builder()
+                .url(url)
+                .header("Accept", "application/json")
+                .get()
+                .build()
+            httpClient.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return null
+                val body = resp.body?.string().orEmpty()
+                PublicPlansParser.parse(body)
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 

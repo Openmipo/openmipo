@@ -97,7 +97,7 @@
     <string name="mode_local_label">Direct</string>
     <string name="email_input_label">Family Alert Email</string>
     <string name="cloud_consent_hint">Photos are reviewed in memory only (0 cloud photo storage). Home safety assistant, not a medical device.</string>
-    <string name="cloud_plus_title">Cloud Plus (200 AI reviews + Wake-Up Calls + Backup)</string>
+    <string name="cloud_plus_title">Cloud Plus (Expanded AI Reviews + Wake-Up Calls + Backup)</string>
     <string name="btn_cloud_plus">Cloud Plus</string>
     <string name="pure_local_phone_hint">Nothing is sent to Mipo Cloud. Open Settings to scan the Web Admin QR code and set up Pushover, your own AI key, or Healthchecks.</string>
     <string name="btn_confirm_email_clicked">I’ve Clicked the Link · Confirm</string>
